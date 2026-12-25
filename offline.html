@@ -6,6 +6,9 @@
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f4f1e8">
   <meta name="description" content="Quoridor — a calm, offline 9×9 strategic corridor board game against a 6-level AI with move evaluation, classic studies, endgame setup, and online P2P.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Quoridor — 步步為營">
+  <meta property="og:description" content="A calm, offline 9×9 strategic corridor board game against a calibrated 6-level AI with move evaluation, classic studies, endgame setup, and online P2P.">
   <title>Quoridor</title>
   <meta name="robots" content="noindex">
   <style>
@@ -18,8 +21,10 @@
   --accent: #38574a;
   --accent-hover: #2c463b;
   --accent-soft: #e3ece7;
+  --accent-ink: #ffffff;
   --danger: #b5382e;
-  --border: #d5cdbd;
+  --line: #d5cdbd;
+  --border: var(--line);
   --board-bg: #e7d5b5;
   --board-groove: #6c4f35;
   --board-tile: #f4e7ce;
@@ -29,8 +34,14 @@
   --pawn-w: #c0392b;
   --pawn-b: #263238;
   --radius: 10px;
+  --tap-min: 44px;
   --top-gap: 10px;
   --shadow: 0 2px 10px rgba(44, 42, 38, 0.08);
+}
+
+:focus-visible {
+  outline: 2.5px solid var(--accent);
+  outline-offset: 2px;
 }
 
 [data-theme="green"] {
@@ -105,6 +116,7 @@ main {
   font-size: 0.76rem;
   color: var(--muted);
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .top-controls {
@@ -116,14 +128,19 @@ main {
 
 .top-controls select,
 .top-controls button {
-  height: 36px;
-  border: 1px solid var(--border);
+  min-height: var(--tap-min);
+  border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--surface);
   color: var(--ink);
   font-size: 0.86rem;
-  padding: 0 8px;
+  padding: 0 10px;
   cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+}
+
+.top-controls button:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 #language {
@@ -136,7 +153,8 @@ main {
 
 #quickShareBtn,
 #help {
-  width: 36px;
+  width: var(--tap-min);
+  min-width: var(--tap-min);
   padding: 0;
   display: inline-flex;
   align-items: center;
@@ -177,8 +195,9 @@ main {
   padding: 7px 10px;
   border-radius: var(--radius);
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   min-width: 0;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
 .player-strip.active-turn {
@@ -240,6 +259,7 @@ main {
   color: var(--muted);
   min-width: 1.5em;
   text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 .board-wrap {
@@ -312,8 +332,10 @@ main {
   display: flex;
   align-items: center;
   gap: 6px;
+  flex-wrap: wrap;
   font-size: 0.82rem;
   color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .pvp-banner {
@@ -372,6 +394,7 @@ main {
 }
 
 .eval-bar-track {
+  position: relative;
   height: 10px;
   border-radius: 999px;
   background: #263238;
@@ -386,9 +409,21 @@ main {
   transition: width 0.25s ease;
 }
 
+.eval-mid-tick {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  margin-left: -1px;
+  background: rgba(255, 255, 255, 0.72);
+  pointer-events: none;
+}
+
 .eval-detail {
   font-size: 0.82rem;
   color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
 
 /* Study controls */
@@ -462,8 +497,8 @@ main {
 .action-bar button,
 .action-bar select {
   min-width: 0;
-  height: 40px;
-  border: 1px solid var(--border);
+  min-height: var(--tap-min);
+  border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--surface);
   color: var(--ink);
@@ -478,10 +513,24 @@ main {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.08s ease;
+}
+
+.action-bar button:active:not(:disabled),
+.small-btn:active:not(:disabled),
+.mini-pill:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.wall-orient-icon {
+  font-size: 1rem;
+  line-height: 1;
 }
 
 .action-bar button:hover:not(:disabled),
-.top-controls button:hover:not(:disabled) {
+.top-controls button:hover:not(:disabled),
+.mini-pill:hover:not(:disabled),
+.small-btn:hover:not(:disabled) {
   background: var(--surface-alt);
 }
 
@@ -492,7 +541,7 @@ main {
 
 .action-bar button[aria-pressed="true"] {
   background: var(--accent);
-  color: #fff;
+  color: var(--accent-ink);
   border-color: var(--accent);
 }
 
@@ -502,16 +551,30 @@ main {
 }
 
 .mini-pill {
-  height: 28px;
-  padding: 0 9px;
+  min-height: 36px;
+  padding: 0 11px;
   border-radius: 999px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   background: var(--surface);
   color: var(--ink);
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+}
+
+.mini-pill.primary-btn {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+.mini-pill.primary-btn:hover:not(:disabled) {
+  background: var(--accent-hover);
 }
 
 .mini-pill[hidden] {
@@ -519,25 +582,29 @@ main {
 }
 
 .small-btn {
-  height: 34px;
-  padding: 0 11px;
+  min-height: var(--tap-min);
+  padding: 0 12px;
   border-radius: 8px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   background: var(--surface);
   color: var(--ink);
-  font-size: 0.84rem;
+  font-size: 0.86rem;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
 }
 
 .primary-btn {
   background: var(--accent);
-  color: #fff;
+  color: var(--accent-ink);
   border-color: var(--accent);
 }
 
-.primary-btn:hover {
+.primary-btn:hover:not(:disabled) {
   background: var(--accent-hover);
 }
 
@@ -591,8 +658,9 @@ main {
 
 .move-num {
   color: var(--muted);
-  padding: 3px 2px 3px 4px;
+  padding: 4px 2px 4px 4px;
   font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .move-chip {
@@ -600,10 +668,11 @@ main {
   background: var(--surface-alt);
   color: var(--ink);
   border-radius: 6px;
-  padding: 2px 7px;
+  padding: 4px 8px;
   cursor: pointer;
   font-family: inherit;
   font-size: 0.83rem;
+  transition: background-color 0.12s ease, color 0.12s ease;
 }
 
 .move-chip.active {
@@ -632,6 +701,7 @@ main {
 
 .app-dialog::backdrop {
   background: rgba(24, 24, 20, 0.45);
+  backdrop-filter: blur(2px);
 }
 
 .dialog-head {
@@ -649,14 +719,22 @@ main {
 }
 
 .icon-close {
-  width: 32px;
-  height: 32px;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
   border-radius: 8px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   background: transparent;
   color: var(--ink);
-  font-size: 1.2rem;
+  font-size: 1.35rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
+}
+
+.icon-close:hover {
+  background: var(--surface-alt);
 }
 
 .dialog-body {
@@ -880,13 +958,16 @@ main {
 
 #update,
 .download-link {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap-min);
   margin: 4px 0 8px;
-  padding: 8px 12px;
+  padding: 8px 14px;
   border-radius: 8px;
   border: 1px solid var(--accent);
   background: var(--accent);
-  color: #fff;
+  color: var(--accent-ink);
   text-decoration: none;
   font-size: 0.86rem;
   font-weight: 600;
@@ -904,12 +985,44 @@ main {
   color: var(--accent);
 }
 
-/* Toast popover */
+/* Error recovery escape hatch */
+.error-banner {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 900;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  border: 1.5px solid var(--danger);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.86rem;
+}
+
+.error-banner[hidden] {
+  display: none;
+}
+
+.error-banner-actions {
+  display: flex;
+  gap: 6px;
+}
+
+/* Toast popover (1.8s non-shifting fade) */
 .app-toast {
   position: fixed;
   inset: auto;
   margin: 0;
-  padding: 7px 12px;
+  padding: 8px 13px;
   border-radius: 8px;
   border: 1px solid var(--accent);
   background: var(--ink);
@@ -919,9 +1032,21 @@ main {
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
   pointer-events: none;
   max-width: min(300px, calc(100vw - 24px));
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.app-toast.is-visible {
+  opacity: 1;
 }
 
 /* Responsive mobile layout (390x844 zero horizontal overflow) */
+@media (pointer: coarse) {
+  .mini-pill {
+    min-height: var(--tap-min);
+  }
+}
+
 @media (max-width: 820px) {
   .workspace {
     grid-template-columns: minmax(0, 1fr);
@@ -938,7 +1063,7 @@ main {
   }
 
   #language {
-    min-width: 7.5rem;
+    min-width: 6.5rem;
     flex: 0 1 auto;
   }
 
@@ -958,6 +1083,15 @@ main {
 
   .move-log {
     max-height: 145px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 </style>
@@ -992,7 +1126,7 @@ main {
           <div class="wall-rack" id="topWallRack" aria-label="Remaining walls"></div>
         </div>
 
-        <div id="boardWrap" class="board-wrap">
+        <div id="boardWrap" class="board-wrap" dir="ltr">
           <svg id="boardSvg" viewBox="0 0 480 480" role="application" aria-label="Quoridor 9x9 board"></svg>
           <div id="pendingWallBar" class="pending-wall-bar" hidden>
             <span id="pendingWallLabel" class="pending-wall-label"></span>
@@ -1015,6 +1149,7 @@ main {
         <div class="status-bar" role="status" aria-live="polite">
           <span id="statusText"></span>
           <div class="status-right">
+            <button id="resultShareBtn" type="button" class="mini-pill primary-btn" hidden data-text="shareBtn">Share</button>
             <button id="resumeAiBtn" type="button" class="mini-pill" hidden data-text="resumeAiFromHere">▶ Let AI move</button>
             <button id="backToStudyBtn" type="button" class="mini-pill" hidden data-text="backToStudy">↩ Back to study</button>
             <span id="statusMeta" dir="ltr"></span>
@@ -1038,6 +1173,7 @@ main {
           </div>
           <div class="eval-bar-track" aria-hidden="true">
             <div id="evalBarFill" class="eval-bar-fill"></div>
+            <span class="eval-mid-tick"></span>
           </div>
           <div class="eval-detail" id="evalDetail"></div>
         </div>
@@ -1087,7 +1223,7 @@ main {
               <option value="deep" selected data-text="evalDeep">Deep</option>
             </select>
             <button id="wallOrientBtn" type="button" title="Toggle wall orientation (R)">
-              <span class="btn-icon" aria-hidden="true">↻</span>
+              <span id="wallOrientIcon" class="btn-icon wall-orient-icon" aria-hidden="true">▬</span>
               <span id="wallOrientLabel" class="btn-label" data-text="wallHoriz">Horiz wall</span>
             </button>
           </div>
@@ -1122,11 +1258,19 @@ main {
               <button id="openSetupBtn" type="button" class="mini-pill" data-text="setupShort">Setup</button>
             </div>
           </div>
-          <div id="moveLog" class="move-log" aria-label="Move history"></div>
+          <div id="moveLog" class="move-log" dir="ltr" aria-label="Move history"></div>
         </div>
       </aside>
     </div>
   </main>
+
+  <div id="runtimeErrorBanner" class="error-banner" hidden role="alert">
+    <span id="errBannerText" data-text="errBannerText">Something went wrong.</span>
+    <div class="error-banner-actions">
+      <button id="errResetBtn" type="button" class="small-btn" data-text="errResetBtn">Reset settings</button>
+      <button id="errReloadBtn" type="button" class="small-btn primary-btn" data-text="errReloadBtn">Reload</button>
+    </div>
+  </div>
 
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
 
@@ -1308,7 +1452,8 @@ main {
       <div id="shareQrBox" class="share-qr-box" aria-label="QR Code"></div>
       <input id="shareUrlInput" type="text" readonly dir="ltr" class="share-url-input">
       <div class="dialog-actions">
-        <button id="shareCopyUrlBtn" type="button" class="small-btn primary-btn" data-text="copyLink">Copy link</button>
+        <button id="shareNativeBtn" type="button" class="small-btn primary-btn" data-text="shareNow">Share…</button>
+        <button id="shareCopyUrlBtn" type="button" class="small-btn" data-text="copyLink">Copy link</button>
         <button id="shareCopyRecordBtn" type="button" class="small-btn" data-text="copyRecord">Copy record</button>
       </div>
     </div>
@@ -1360,7 +1505,7 @@ SOFTWARE.</pre></details></p>
     </div>
   </dialog>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -1529,7 +1674,19 @@ const messages = {
     "checking": "Checking…",
     "latest": "Already up to date.",
     "updated": "Update saved. It will apply next time you open the app.",
-    "updateFailed": "Update failed. Try again when online."
+    "updateFailed": "Update failed. Try again when online.",
+    "shareBtn": "Share",
+    "shareNow": "Share…",
+    "toastShared": "Shared!",
+    "errBannerText": "Something went wrong. You can reload or reset saved settings.",
+    "errResetBtn": "Reset settings",
+    "errReloadBtn": "Reload",
+    "searchStudies": "Search studies…",
+    "firstMove": "First",
+    "prevMove": "Previous",
+    "nextMove": "Next",
+    "lastMove": "Last",
+    "levelLabel": "Difficulty"
   },
   "zh-TW": {
     "appTitle": "步步為營",
@@ -1694,7 +1851,19 @@ const messages = {
     "checking": "檢查中…",
     "latest": "已是最新版。",
     "updated": "新版已下載，下次開啟時生效。",
-    "updateFailed": "更新失敗，請確認連線後再試。"
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "shareBtn": "分享",
+    "shareNow": "系統分享…",
+    "toastShared": "已分享！",
+    "errBannerText": "發生未預期錯誤，您可以重新載入或重設設定。",
+    "errResetBtn": "重設設定",
+    "errReloadBtn": "重新載入",
+    "searchStudies": "搜尋名局或關鍵字…",
+    "firstMove": "開局",
+    "prevMove": "上一步",
+    "nextMove": "下一步",
+    "lastMove": "終局",
+    "levelLabel": "難度"
   },
   "zh-CN": {
     "appTitle": "步步为营",
@@ -1859,7 +2028,19 @@ const messages = {
     "checking": "检查中…",
     "latest": "已是最新版。",
     "updated": "新版已下载，下次打开时生效。",
-    "updateFailed": "更新失败，请检查网络后重试。"
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "shareBtn": "分享",
+    "shareNow": "系统分享…",
+    "toastShared": "已分享！",
+    "errBannerText": "发生未预期错误，您可以重新加载或重置设置。",
+    "errResetBtn": "重置设置",
+    "errReloadBtn": "重新加载",
+    "searchStudies": "搜索名局或关键词…",
+    "firstMove": "开局",
+    "prevMove": "上一步",
+    "nextMove": "下一步",
+    "lastMove": "终局",
+    "levelLabel": "难度"
   },
   "ja": {
     "appTitle": "コリドール",
@@ -1948,8 +2129,8 @@ const messages = {
     "assistSecond": "Second player only",
     "assistCapLabel": "Assist strength cap",
     "applyRules": "Apply",
-    "shareTitle": "Share Game",
-    "copyLink": "Copy link",
+    "shareTitle": "対局を共有",
+    "copyLink": "リンクをコピー",
     "helpRulesTitle": "How to Play Quoridor",
     "helpRulesBody": "Be the first pawn to reach any square on the opposite baseline. Move 1 square (straight jump over adjacent opponent, or diagonal jump if blocked behind) or place one of your 10 two-square walls. Walls may never completely block either player path.",
     "helpControlsTitle": "Controls & Evaluation",
@@ -1977,7 +2158,7 @@ const messages = {
     "errBlocksPath": "Illegal wall: cannot seal off path to goal",
     "errOverlap": "Illegal wall: overlaps existing wall",
     "errNoWalls": "No walls remaining",
-    "toastCopied": "Copied!",
+    "toastCopied": "コピーしました",
     "toastImported": "Position restored",
     "toastImportFail": "Invalid QFEN or move notation",
     "toastGuessRight": "Correct! Best study move.",
@@ -2024,7 +2205,19 @@ const messages = {
     "checking": "確認中…",
     "latest": "最新のバージョンです。",
     "updated": "次回起動時に新しいバージョンが適用されます。",
-    "updateFailed": "更新できませんでした。接続を確認して再試行してください。"
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
+    "shareBtn": "共有",
+    "shareNow": "共有…",
+    "toastShared": "共有しました",
+    "errBannerText": "エラーが発生しました。再読み込みか設定リセットをお試しください。",
+    "errResetBtn": "設定をリセット",
+    "errReloadBtn": "再読み込み",
+    "searchStudies": "棋譜を検索…",
+    "firstMove": "最初",
+    "prevMove": "前へ",
+    "nextMove": "次へ",
+    "lastMove": "最後",
+    "levelLabel": "難易度"
   },
   "ko": {
     "appTitle": "쿼리도",
@@ -2113,8 +2306,8 @@ const messages = {
     "assistSecond": "Second player only",
     "assistCapLabel": "Assist strength cap",
     "applyRules": "Apply",
-    "shareTitle": "Share Game",
-    "copyLink": "Copy link",
+    "shareTitle": "대국 공유",
+    "copyLink": "링크 복사",
     "helpRulesTitle": "How to Play Quoridor",
     "helpRulesBody": "Be the first pawn to reach any square on the opposite baseline. Move 1 square (straight jump over adjacent opponent, or diagonal jump if blocked behind) or place one of your 10 two-square walls. Walls may never completely block either player path.",
     "helpControlsTitle": "Controls & Evaluation",
@@ -2142,7 +2335,7 @@ const messages = {
     "errBlocksPath": "Illegal wall: cannot seal off path to goal",
     "errOverlap": "Illegal wall: overlaps existing wall",
     "errNoWalls": "No walls remaining",
-    "toastCopied": "Copied!",
+    "toastCopied": "복사됨",
     "toastImported": "Position restored",
     "toastImportFail": "Invalid QFEN or move notation",
     "toastGuessRight": "Correct! Best study move.",
@@ -2189,7 +2382,19 @@ const messages = {
     "checking": "확인 중…",
     "latest": "최신 버전입니다.",
     "updated": "새 버전은 다음에 열 때 적용됩니다.",
-    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요."
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
+    "shareBtn": "공유",
+    "shareNow": "공유…",
+    "toastShared": "공유됨",
+    "errBannerText": "예기치 않은 오류가 발생했습니다. 새로 고침하거나 설정을 초기화하세요.",
+    "errResetBtn": "설정 초기화",
+    "errReloadBtn": "새로 고침",
+    "searchStudies": "기보 검색…",
+    "firstMove": "처음",
+    "prevMove": "이전",
+    "nextMove": "다음",
+    "lastMove": "끝",
+    "levelLabel": "난이도"
   },
   "es": {
     "appTitle": "Quoridor",
@@ -2278,8 +2483,8 @@ const messages = {
     "assistSecond": "Second player only",
     "assistCapLabel": "Assist strength cap",
     "applyRules": "Apply",
-    "shareTitle": "Share Game",
-    "copyLink": "Copy link",
+    "shareTitle": "Compartir partida",
+    "copyLink": "Copiar enlace",
     "helpRulesTitle": "How to Play Quoridor",
     "helpRulesBody": "Be the first pawn to reach any square on the opposite baseline. Move 1 square (straight jump over adjacent opponent, or diagonal jump if blocked behind) or place one of your 10 two-square walls. Walls may never completely block either player path.",
     "helpControlsTitle": "Controls & Evaluation",
@@ -2307,7 +2512,7 @@ const messages = {
     "errBlocksPath": "Illegal wall: cannot seal off path to goal",
     "errOverlap": "Illegal wall: overlaps existing wall",
     "errNoWalls": "No walls remaining",
-    "toastCopied": "Copied!",
+    "toastCopied": "¡Copiado!",
     "toastImported": "Position restored",
     "toastImportFail": "Invalid QFEN or move notation",
     "toastGuessRight": "Correct! Best study move.",
@@ -2354,7 +2559,19 @@ const messages = {
     "checking": "Buscando…",
     "latest": "Ya tienes la última versión.",
     "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
-    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo."
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
+    "shareBtn": "Compartir",
+    "shareNow": "Compartir…",
+    "toastShared": "¡Compartido!",
+    "errBannerText": "Algo salió mal. Puedes recargar o restablecer los ajustes.",
+    "errResetBtn": "Restablecer ajustes",
+    "errReloadBtn": "Recargar",
+    "searchStudies": "Buscar estudios…",
+    "firstMove": "Inicio",
+    "prevMove": "Anterior",
+    "nextMove": "Siguiente",
+    "lastMove": "Final",
+    "levelLabel": "Dificultad"
   },
   "pt": {
     "appTitle": "Quoridor",
@@ -2443,8 +2660,8 @@ const messages = {
     "assistSecond": "Second player only",
     "assistCapLabel": "Assist strength cap",
     "applyRules": "Apply",
-    "shareTitle": "Share Game",
-    "copyLink": "Copy link",
+    "shareTitle": "Compartilhar partida",
+    "copyLink": "Copiar link",
     "helpRulesTitle": "How to Play Quoridor",
     "helpRulesBody": "Be the first pawn to reach any square on the opposite baseline. Move 1 square (straight jump over adjacent opponent, or diagonal jump if blocked behind) or place one of your 10 two-square walls. Walls may never completely block either player path.",
     "helpControlsTitle": "Controls & Evaluation",
@@ -2472,7 +2689,7 @@ const messages = {
     "errBlocksPath": "Illegal wall: cannot seal off path to goal",
     "errOverlap": "Illegal wall: overlaps existing wall",
     "errNoWalls": "No walls remaining",
-    "toastCopied": "Copied!",
+    "toastCopied": "Copiado!",
     "toastImported": "Position restored",
     "toastImportFail": "Invalid QFEN or move notation",
     "toastGuessRight": "Correct! Best study move.",
@@ -2519,7 +2736,19 @@ const messages = {
     "checking": "Verificando…",
     "latest": "Você já tem a versão mais recente.",
     "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
-    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente."
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
+    "shareBtn": "Compartilhar",
+    "shareNow": "Compartilhar…",
+    "toastShared": "Compartilhado!",
+    "errBannerText": "Algo deu errado. Recarregue ou redefina as configurações.",
+    "errResetBtn": "Redefinir",
+    "errReloadBtn": "Recarregar",
+    "searchStudies": "Buscar estudos…",
+    "firstMove": "Início",
+    "prevMove": "Anterior",
+    "nextMove": "Próximo",
+    "lastMove": "Final",
+    "levelLabel": "Dificuldade"
   },
   "fr": {
     "appTitle": "Quoridor",
@@ -2608,8 +2837,8 @@ const messages = {
     "assistSecond": "Second player only",
     "assistCapLabel": "Assist strength cap",
     "applyRules": "Apply",
-    "shareTitle": "Share Game",
-    "copyLink": "Copy link",
+    "shareTitle": "Partager la partie",
+    "copyLink": "Copier le lien",
     "helpRulesTitle": "How to Play Quoridor",
     "helpRulesBody": "Be the first pawn to reach any square on the opposite baseline. Move 1 square (straight jump over adjacent opponent, or diagonal jump if blocked behind) or place one of your 10 two-square walls. Walls may never completely block either player path.",
     "helpControlsTitle": "Controls & Evaluation",
@@ -2637,7 +2866,7 @@ const messages = {
     "errBlocksPath": "Illegal wall: cannot seal off path to goal",
     "errOverlap": "Illegal wall: overlaps existing wall",
     "errNoWalls": "No walls remaining",
-    "toastCopied": "Copied!",
+    "toastCopied": "Copié !",
     "toastImported": "Position restored",
     "toastImportFail": "Invalid QFEN or move notation",
     "toastGuessRight": "Correct! Best study move.",
@@ -2684,7 +2913,19 @@ const messages = {
     "checking": "Vérification…",
     "latest": "La version est à jour.",
     "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
-    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez."
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
+    "shareBtn": "Partager",
+    "shareNow": "Partager…",
+    "toastShared": "Partagé !",
+    "errBannerText": "Une erreur est survenue. Rechargez ou réinitialisez les réglages.",
+    "errResetBtn": "Réinitialiser",
+    "errReloadBtn": "Recharger",
+    "searchStudies": "Rechercher…",
+    "firstMove": "Début",
+    "prevMove": "Précédent",
+    "nextMove": "Suivant",
+    "lastMove": "Fin",
+    "levelLabel": "Difficulté"
   },
   "de": {
     "appTitle": "Quoridor",
@@ -2773,8 +3014,8 @@ const messages = {
     "assistSecond": "Second player only",
     "assistCapLabel": "Assist strength cap",
     "applyRules": "Apply",
-    "shareTitle": "Share Game",
-    "copyLink": "Copy link",
+    "shareTitle": "Partie teilen",
+    "copyLink": "Link kopieren",
     "helpRulesTitle": "How to Play Quoridor",
     "helpRulesBody": "Be the first pawn to reach any square on the opposite baseline. Move 1 square (straight jump over adjacent opponent, or diagonal jump if blocked behind) or place one of your 10 two-square walls. Walls may never completely block either player path.",
     "helpControlsTitle": "Controls & Evaluation",
@@ -2802,7 +3043,7 @@ const messages = {
     "errBlocksPath": "Illegal wall: cannot seal off path to goal",
     "errOverlap": "Illegal wall: overlaps existing wall",
     "errNoWalls": "No walls remaining",
-    "toastCopied": "Copied!",
+    "toastCopied": "Kopiert!",
     "toastImported": "Position restored",
     "toastImportFail": "Invalid QFEN or move notation",
     "toastGuessRight": "Correct! Best study move.",
@@ -2849,7 +3090,19 @@ const messages = {
     "checking": "Suche läuft…",
     "latest": "Die Version ist aktuell.",
     "updated": "Das Update wird beim nächsten Öffnen wirksam.",
-    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
+    "shareBtn": "Teilen",
+    "shareNow": "Teilen…",
+    "toastShared": "Geteilt!",
+    "errBannerText": "Ein Fehler ist aufgetreten. Neu laden oder Einstellungen zurücksetzen.",
+    "errResetBtn": "Zurücksetzen",
+    "errReloadBtn": "Neu laden",
+    "searchStudies": "Studien suchen…",
+    "firstMove": "Anfang",
+    "prevMove": "Zurück",
+    "nextMove": "Weiter",
+    "lastMove": "Ende",
+    "levelLabel": "Schwierigkeit"
   },
   "it": {
     "appTitle": "Quoridor",
@@ -2938,8 +3191,8 @@ const messages = {
     "assistSecond": "Second player only",
     "assistCapLabel": "Assist strength cap",
     "applyRules": "Apply",
-    "shareTitle": "Share Game",
-    "copyLink": "Copy link",
+    "shareTitle": "Condividi partita",
+    "copyLink": "Copia link",
     "helpRulesTitle": "How to Play Quoridor",
     "helpRulesBody": "Be the first pawn to reach any square on the opposite baseline. Move 1 square (straight jump over adjacent opponent, or diagonal jump if blocked behind) or place one of your 10 two-square walls. Walls may never completely block either player path.",
     "helpControlsTitle": "Controls & Evaluation",
@@ -2967,7 +3220,7 @@ const messages = {
     "errBlocksPath": "Illegal wall: cannot seal off path to goal",
     "errOverlap": "Illegal wall: overlaps existing wall",
     "errNoWalls": "No walls remaining",
-    "toastCopied": "Copied!",
+    "toastCopied": "Copiato!",
     "toastImported": "Position restored",
     "toastImportFail": "Invalid QFEN or move notation",
     "toastGuessRight": "Correct! Best study move.",
@@ -3014,7 +3267,19 @@ const messages = {
     "checking": "Verifica in corso…",
     "latest": "Hai già la versione più recente.",
     "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
-    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova."
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova.",
+    "shareBtn": "Condividi",
+    "shareNow": "Condividi…",
+    "toastShared": "Condiviso!",
+    "errBannerText": "Qualcosa è andato storto. Ricarica o reimposta le impostazioni.",
+    "errResetBtn": "Reimposta",
+    "errReloadBtn": "Ricarica",
+    "searchStudies": "Cerca studi…",
+    "firstMove": "Inizio",
+    "prevMove": "Precedente",
+    "nextMove": "Successivo",
+    "lastMove": "Fine",
+    "levelLabel": "Difficoltà"
   },
   "ru": {
     "appTitle": "Коридор",
@@ -3103,8 +3368,8 @@ const messages = {
     "assistSecond": "Second player only",
     "assistCapLabel": "Assist strength cap",
     "applyRules": "Apply",
-    "shareTitle": "Share Game",
-    "copyLink": "Copy link",
+    "shareTitle": "Поделиться партией",
+    "copyLink": "Копировать ссылку",
     "helpRulesTitle": "How to Play Quoridor",
     "helpRulesBody": "Be the first pawn to reach any square on the opposite baseline. Move 1 square (straight jump over adjacent opponent, or diagonal jump if blocked behind) or place one of your 10 two-square walls. Walls may never completely block either player path.",
     "helpControlsTitle": "Controls & Evaluation",
@@ -3132,7 +3397,7 @@ const messages = {
     "errBlocksPath": "Illegal wall: cannot seal off path to goal",
     "errOverlap": "Illegal wall: overlaps existing wall",
     "errNoWalls": "No walls remaining",
-    "toastCopied": "Copied!",
+    "toastCopied": "Скопировано!",
     "toastImported": "Position restored",
     "toastImportFail": "Invalid QFEN or move notation",
     "toastGuessRight": "Correct! Best study move.",
@@ -3179,7 +3444,19 @@ const messages = {
     "checking": "Проверка…",
     "latest": "У вас последняя версия.",
     "updated": "Новая версия будет доступна при следующем запуске.",
-    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку."
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку.",
+    "shareBtn": "Поделиться",
+    "shareNow": "Поделиться…",
+    "toastShared": "Готово!",
+    "errBannerText": "Произошла ошибка. Перезагрузите страницу или сбросьте настройки.",
+    "errResetBtn": "Сбросить настройки",
+    "errReloadBtn": "Перезагрузить",
+    "searchStudies": "Поиск этюдов…",
+    "firstMove": "Начало",
+    "prevMove": "Назад",
+    "nextMove": "Вперёд",
+    "lastMove": "Конец",
+    "levelLabel": "Сложность"
   },
   "tr": {
     "appTitle": "Quoridor",
@@ -3268,8 +3545,8 @@ const messages = {
     "assistSecond": "Second player only",
     "assistCapLabel": "Assist strength cap",
     "applyRules": "Apply",
-    "shareTitle": "Share Game",
-    "copyLink": "Copy link",
+    "shareTitle": "Oyunu paylaş",
+    "copyLink": "Bağlantıyı kopyala",
     "helpRulesTitle": "How to Play Quoridor",
     "helpRulesBody": "Be the first pawn to reach any square on the opposite baseline. Move 1 square (straight jump over adjacent opponent, or diagonal jump if blocked behind) or place one of your 10 two-square walls. Walls may never completely block either player path.",
     "helpControlsTitle": "Controls & Evaluation",
@@ -3297,7 +3574,7 @@ const messages = {
     "errBlocksPath": "Illegal wall: cannot seal off path to goal",
     "errOverlap": "Illegal wall: overlaps existing wall",
     "errNoWalls": "No walls remaining",
-    "toastCopied": "Copied!",
+    "toastCopied": "Kopyalandı!",
     "toastImported": "Position restored",
     "toastImportFail": "Invalid QFEN or move notation",
     "toastGuessRight": "Correct! Best study move.",
@@ -3344,7 +3621,19 @@ const messages = {
     "checking": "Kontrol ediliyor…",
     "latest": "Sürüm güncel.",
     "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
-    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin."
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin.",
+    "shareBtn": "Paylaş",
+    "shareNow": "Paylaş…",
+    "toastShared": "Paylaşıldı!",
+    "errBannerText": "Bir hata oluştu. Yeniden yükleyin veya ayarları sıfırlayın.",
+    "errResetBtn": "Ayarları sıfırla",
+    "errReloadBtn": "Yeniden yükle",
+    "searchStudies": "Çalışma ara…",
+    "firstMove": "İlk",
+    "prevMove": "Önceki",
+    "nextMove": "Sonraki",
+    "lastMove": "Son",
+    "levelLabel": "Zorluk"
   },
   "ar": {
     "appTitle": "كوريدور",
@@ -3433,8 +3722,8 @@ const messages = {
     "assistSecond": "Second player only",
     "assistCapLabel": "Assist strength cap",
     "applyRules": "Apply",
-    "shareTitle": "Share Game",
-    "copyLink": "Copy link",
+    "shareTitle": "مشاركة المباراة",
+    "copyLink": "نسخ الرابط",
     "helpRulesTitle": "How to Play Quoridor",
     "helpRulesBody": "Be the first pawn to reach any square on the opposite baseline. Move 1 square (straight jump over adjacent opponent, or diagonal jump if blocked behind) or place one of your 10 two-square walls. Walls may never completely block either player path.",
     "helpControlsTitle": "Controls & Evaluation",
@@ -3462,7 +3751,7 @@ const messages = {
     "errBlocksPath": "Illegal wall: cannot seal off path to goal",
     "errOverlap": "Illegal wall: overlaps existing wall",
     "errNoWalls": "No walls remaining",
-    "toastCopied": "Copied!",
+    "toastCopied": "تم النسخ!",
     "toastImported": "Position restored",
     "toastImportFail": "Invalid QFEN or move notation",
     "toastGuessRight": "Correct! Best study move.",
@@ -3509,7 +3798,19 @@ const messages = {
     "checking": "جارٍ التحقّق…",
     "latest": "لديك أحدث إصدار.",
     "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
-    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا."
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
+    "shareBtn": "مشاركة",
+    "shareNow": "مشاركة…",
+    "toastShared": "تمت المشاركة!",
+    "errBannerText": "حدث خطأ غير متوقع. يمكنك إعادة التحميل أو إعادة ضبط الإعدادات.",
+    "errResetBtn": "إعادة ضبط الإعدادات",
+    "errReloadBtn": "إعادة التحميل",
+    "searchStudies": "ابحث في الدراسات…",
+    "firstMove": "الأول",
+    "prevMove": "السابق",
+    "nextMove": "التالي",
+    "lastMove": "الأخير",
+    "levelLabel": "الصعوبة"
   },
   "hi": {
     "appTitle": "क्वोरिडोर",
@@ -3598,8 +3899,8 @@ const messages = {
     "assistSecond": "Second player only",
     "assistCapLabel": "Assist strength cap",
     "applyRules": "Apply",
-    "shareTitle": "Share Game",
-    "copyLink": "Copy link",
+    "shareTitle": "गेम साझा करें",
+    "copyLink": "लिंक कॉपी करें",
     "helpRulesTitle": "How to Play Quoridor",
     "helpRulesBody": "Be the first pawn to reach any square on the opposite baseline. Move 1 square (straight jump over adjacent opponent, or diagonal jump if blocked behind) or place one of your 10 two-square walls. Walls may never completely block either player path.",
     "helpControlsTitle": "Controls & Evaluation",
@@ -3627,7 +3928,7 @@ const messages = {
     "errBlocksPath": "Illegal wall: cannot seal off path to goal",
     "errOverlap": "Illegal wall: overlaps existing wall",
     "errNoWalls": "No walls remaining",
-    "toastCopied": "Copied!",
+    "toastCopied": "कॉपी हो गया!",
     "toastImported": "Position restored",
     "toastImportFail": "Invalid QFEN or move notation",
     "toastGuessRight": "Correct! Best study move.",
@@ -3674,7 +3975,19 @@ const messages = {
     "checking": "जाँच जारी है…",
     "latest": "आपके पास नवीनतम संस्करण है।",
     "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
-    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।"
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
+    "shareBtn": "साझा करें",
+    "shareNow": "साझा करें…",
+    "toastShared": "साझा किया गया!",
+    "errBannerText": "कुछ गलत हुआ। पुनः लोड करें या सेटिंग रीसेट करें।",
+    "errResetBtn": "सेटिंग रीसेट करें",
+    "errReloadBtn": "पुनः लोड करें",
+    "searchStudies": "अध्ययन खोजें…",
+    "firstMove": "पहला",
+    "prevMove": "पिछला",
+    "nextMove": "अगला",
+    "lastMove": "अंतिम",
+    "levelLabel": "कठिनाई"
   },
   "bn": {
     "appTitle": "কোরিডোর",
@@ -3763,8 +4076,8 @@ const messages = {
     "assistSecond": "Second player only",
     "assistCapLabel": "Assist strength cap",
     "applyRules": "Apply",
-    "shareTitle": "Share Game",
-    "copyLink": "Copy link",
+    "shareTitle": "খেলা শেয়ার করুন",
+    "copyLink": "লিঙ্ক কপি করুন",
     "helpRulesTitle": "How to Play Quoridor",
     "helpRulesBody": "Be the first pawn to reach any square on the opposite baseline. Move 1 square (straight jump over adjacent opponent, or diagonal jump if blocked behind) or place one of your 10 two-square walls. Walls may never completely block either player path.",
     "helpControlsTitle": "Controls & Evaluation",
@@ -3792,7 +4105,7 @@ const messages = {
     "errBlocksPath": "Illegal wall: cannot seal off path to goal",
     "errOverlap": "Illegal wall: overlaps existing wall",
     "errNoWalls": "No walls remaining",
-    "toastCopied": "Copied!",
+    "toastCopied": "কপি হয়েছে!",
     "toastImported": "Position restored",
     "toastImportFail": "Invalid QFEN or move notation",
     "toastGuessRight": "Correct! Best study move.",
@@ -3839,7 +4152,19 @@ const messages = {
     "checking": "যাচাই চলছে…",
     "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
     "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
-    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।"
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+    "shareBtn": "শেয়ার",
+    "shareNow": "শেয়ার…",
+    "toastShared": "শেয়ার হয়েছে!",
+    "errBannerText": "একটি ত্রুটি ঘটেছে। রিলোড করুন বা সেটিংস রিসেট করুন।",
+    "errResetBtn": "সেটিংস রিসেট",
+    "errReloadBtn": "রিলোড",
+    "searchStudies": "স্টাডি খুঁজুন…",
+    "firstMove": "প্রথম",
+    "prevMove": "পূর্ববর্তী",
+    "nextMove": "পরবর্তী",
+    "lastMove": "শেষ",
+    "levelLabel": "কঠিনতা"
   },
   "id": {
     "appTitle": "Quoridor",
@@ -3928,8 +4253,8 @@ const messages = {
     "assistSecond": "Second player only",
     "assistCapLabel": "Assist strength cap",
     "applyRules": "Apply",
-    "shareTitle": "Share Game",
-    "copyLink": "Copy link",
+    "shareTitle": "Bagikan Permainan",
+    "copyLink": "Salin tautan",
     "helpRulesTitle": "How to Play Quoridor",
     "helpRulesBody": "Be the first pawn to reach any square on the opposite baseline. Move 1 square (straight jump over adjacent opponent, or diagonal jump if blocked behind) or place one of your 10 two-square walls. Walls may never completely block either player path.",
     "helpControlsTitle": "Controls & Evaluation",
@@ -3957,7 +4282,7 @@ const messages = {
     "errBlocksPath": "Illegal wall: cannot seal off path to goal",
     "errOverlap": "Illegal wall: overlaps existing wall",
     "errNoWalls": "No walls remaining",
-    "toastCopied": "Copied!",
+    "toastCopied": "Disalin!",
     "toastImported": "Position restored",
     "toastImportFail": "Invalid QFEN or move notation",
     "toastGuessRight": "Correct! Best study move.",
@@ -4004,7 +4329,19 @@ const messages = {
     "checking": "Memeriksa…",
     "latest": "Versi sudah terbaru.",
     "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
-    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi."
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi.",
+    "shareBtn": "Bagikan",
+    "shareNow": "Bagikan…",
+    "toastShared": "Dibagikan!",
+    "errBannerText": "Terjadi kesalahan. Muat ulang atau atur ulang setelan.",
+    "errResetBtn": "Atur ulang",
+    "errReloadBtn": "Muat ulang",
+    "searchStudies": "Cari studi…",
+    "firstMove": "Awal",
+    "prevMove": "Sebelumnya",
+    "nextMove": "Berikutnya",
+    "lastMove": "Akhir",
+    "levelLabel": "Kesulitan"
   },
   "vi": {
     "appTitle": "Quoridor",
@@ -4093,8 +4430,8 @@ const messages = {
     "assistSecond": "Second player only",
     "assistCapLabel": "Assist strength cap",
     "applyRules": "Apply",
-    "shareTitle": "Share Game",
-    "copyLink": "Copy link",
+    "shareTitle": "Chia sẻ ván đấu",
+    "copyLink": "Sao chép liên kết",
     "helpRulesTitle": "How to Play Quoridor",
     "helpRulesBody": "Be the first pawn to reach any square on the opposite baseline. Move 1 square (straight jump over adjacent opponent, or diagonal jump if blocked behind) or place one of your 10 two-square walls. Walls may never completely block either player path.",
     "helpControlsTitle": "Controls & Evaluation",
@@ -4122,7 +4459,7 @@ const messages = {
     "errBlocksPath": "Illegal wall: cannot seal off path to goal",
     "errOverlap": "Illegal wall: overlaps existing wall",
     "errNoWalls": "No walls remaining",
-    "toastCopied": "Copied!",
+    "toastCopied": "Đã sao chép!",
     "toastImported": "Position restored",
     "toastImportFail": "Invalid QFEN or move notation",
     "toastGuessRight": "Correct! Best study move.",
@@ -4169,7 +4506,19 @@ const messages = {
     "checking": "Đang kiểm tra…",
     "latest": "Bạn đang dùng phiên bản mới nhất.",
     "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
-    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại."
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
+    "shareBtn": "Chia sẻ",
+    "shareNow": "Chia sẻ…",
+    "toastShared": "Đã chia sẻ!",
+    "errBannerText": "Đã xảy ra lỗi. Hãy tải lại hoặc đặt lại cài đặt.",
+    "errResetBtn": "Đặt lại cài đặt",
+    "errReloadBtn": "Tải lại",
+    "searchStudies": "Tìm ván mẫu…",
+    "firstMove": "Đầu",
+    "prevMove": "Trước",
+    "nextMove": "Sau",
+    "lastMove": "Cuối",
+    "levelLabel": "Độ khó"
   },
   "th": {
     "appTitle": "ควอริดอร์",
@@ -4258,8 +4607,8 @@ const messages = {
     "assistSecond": "Second player only",
     "assistCapLabel": "Assist strength cap",
     "applyRules": "Apply",
-    "shareTitle": "Share Game",
-    "copyLink": "Copy link",
+    "shareTitle": "แชร์เกม",
+    "copyLink": "คัดลอกลิงก์",
     "helpRulesTitle": "How to Play Quoridor",
     "helpRulesBody": "Be the first pawn to reach any square on the opposite baseline. Move 1 square (straight jump over adjacent opponent, or diagonal jump if blocked behind) or place one of your 10 two-square walls. Walls may never completely block either player path.",
     "helpControlsTitle": "Controls & Evaluation",
@@ -4287,7 +4636,7 @@ const messages = {
     "errBlocksPath": "Illegal wall: cannot seal off path to goal",
     "errOverlap": "Illegal wall: overlaps existing wall",
     "errNoWalls": "No walls remaining",
-    "toastCopied": "Copied!",
+    "toastCopied": "คัดลอกแล้ว!",
     "toastImported": "Position restored",
     "toastImportFail": "Invalid QFEN or move notation",
     "toastGuessRight": "Correct! Best study move.",
@@ -4334,7 +4683,19 @@ const messages = {
     "checking": "กำลังตรวจสอบ…",
     "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
     "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
-    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "shareBtn": "แชร์",
+    "shareNow": "แชร์…",
+    "toastShared": "แชร์แล้ว!",
+    "errBannerText": "เกิดข้อผิดพลาด ลองโหลดใหม่หรือรีเซ็ตการตั้งค่า",
+    "errResetBtn": "รีเซ็ตการตั้งค่า",
+    "errReloadBtn": "โหลดใหม่",
+    "searchStudies": "ค้นหากระดาน…",
+    "firstMove": "แรก",
+    "prevMove": "ก่อนหน้า",
+    "nextMove": "ถัดไป",
+    "lastMove": "สุดท้าย",
+    "levelLabel": "ระดับความยาก"
   }
 };
 
@@ -7733,6 +8094,8 @@ if (typeof module !== 'undefined' && module.exports) {
   const P = BoardPvP;
 
   const STORAGE_KEY = 'quoridor_state_v1';
+  const SCHEMA_VERSION = 1;
+  const CANONICAL_URL = 'https://peterkuo.github.io/quoridor/';
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
   const $ = id => document.getElementById(id);
@@ -7798,33 +8161,86 @@ if (typeof module !== 'undefined' && module.exports) {
     return (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
   }
 
-  // Toast popover near anchor
+  // Toast popover near anchor (1.8s non-shifting auto-fade)
   let toastTimer = null;
+  let toastHideTimer = null;
   function showToast(msg, anchorEl = null) {
     const el = $('appToast');
     if (!el) return;
     el.textContent = msg;
+    if (toastTimer) clearTimeout(toastTimer);
+    if (toastHideTimer) clearTimeout(toastHideTimer);
     try {
       if (!el.matches(':popover-open')) el.showPopover();
     } catch {
       el.style.display = 'block';
     }
+    const toastW = Math.min(300, Math.max(80, el.offsetWidth || 120));
     if (anchorEl && anchorEl.getBoundingClientRect) {
       const rect = anchorEl.getBoundingClientRect();
-      const top = Math.max(10, Math.min(window.innerHeight - 48, rect.bottom + 6));
-      const left = Math.max(12, Math.min(window.innerWidth - 260, rect.left));
+      const top = Math.max(10, Math.min(window.innerHeight - 52, rect.bottom + 8));
+      const left = Math.max(12, Math.min(window.innerWidth - toastW - 12, rect.left));
       el.style.top = top + 'px';
       el.style.left = left + 'px';
+      el.style.transform = 'none';
     } else {
       el.style.top = '18px';
       el.style.left = '50%';
       el.style.transform = 'translateX(-50%)';
     }
-    if (anchorEl) el.style.transform = 'none';
-    if (toastTimer) clearTimeout(toastTimer);
+    requestAnimationFrame(() => el.classList.add('is-visible'));
     toastTimer = setTimeout(() => {
-      try { el.hidePopover(); } catch { el.style.display = 'none'; }
-    }, 2400);
+      el.classList.remove('is-visible');
+      toastHideTimer = setTimeout(() => {
+        try { el.hidePopover(); } catch { el.style.display = 'none'; }
+      }, 220);
+    }, 1800);
+  }
+
+  function showRuntimeErrorBanner() {
+    const banner = $('runtimeErrorBanner');
+    if (banner) banner.hidden = false;
+  }
+
+  function getCleanShareUrl(includeState = false) {
+    try {
+      if (location.protocol === 'https:' || location.protocol === 'http:') {
+        const isLocal = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
+        const base = isLocal ? CANONICAL_URL : (location.origin + location.pathname);
+        const url = new URL(base);
+        if (includeState) {
+          if ((state.mode === 'online' || state.mode === 'spectator') && state.pvpRoomCode) {
+            url.searchParams.set('room', state.pvpRoomCode);
+          } else {
+            const curQ = E.toQFEN(currentBoardState());
+            const initQ = E.toQFEN(E.createInitialState());
+            if (curQ !== initQ) url.searchParams.set('qfen', curQ);
+          }
+        }
+        return url.toString();
+      }
+    } catch {}
+    return CANONICAL_URL;
+  }
+
+  function performQuickShare(anchorEl, explicitUrl = null) {
+    const url = explicitUrl || getCleanShareUrl(false);
+    const title = t('appTitle');
+    const cur = currentBoardState();
+    let text = title;
+    if (state.resignedSide) text += ' — ' + (state.resignedSide === E.W ? t('resignW') : t('resignB'));
+    else if (cur.winner) text += ' — ' + (cur.winner === E.W ? t('winW') : t('winB'));
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      navigator.share({ title, text, url }).then(
+        () => showToast(t('toastShared'), anchorEl),
+        err => {
+          if (err && err.name === 'AbortError') return;
+          copyText(url, anchorEl);
+        }
+      );
+      return;
+    }
+    copyText(url, anchorEl);
   }
 
   function copyText(text, anchorEl) {
@@ -7892,6 +8308,7 @@ if (typeof module !== 'undefined' && module.exports) {
   function savePreferences() {
     try {
       const payload = {
+        schemaVersion: SCHEMA_VERSION,
         lang: state.lang,
         theme: state.theme,
         level: state.level,
@@ -7906,18 +8323,44 @@ if (typeof module !== 'undefined' && module.exports) {
     } catch {}
   }
 
-  function loadPreferences() {
+  function clearSavedPreferences() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return;
-      const data = JSON.parse(raw);
-      if (data.lang) state.lang = data.lang;
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {}
+  }
+
+  function loadPreferences() {
+    let raw = null;
+    try {
+      raw = localStorage.getItem(STORAGE_KEY);
+    } catch {
+      return;
+    }
+    if (!raw) return;
+    let data = null;
+    try {
+      data = JSON.parse(raw);
+    } catch {
+      clearSavedPreferences();
+      return;
+    }
+    if (!data || typeof data !== 'object' || Array.isArray(data)) {
+      clearSavedPreferences();
+      return;
+    }
+    // Migrate legacy v0 data (without schemaVersion) gracefully; ignore unknown future schemas
+    const sv = data.schemaVersion === undefined ? 0 : Number(data.schemaVersion);
+    if (!Number.isFinite(sv) || sv > SCHEMA_VERSION) return;
+    try {
+      if (typeof data.lang === 'string' && (data.lang === 'auto' || messages[data.lang])) {
+        state.lang = data.lang;
+      }
       if (data.theme === 'green' || data.theme === 'wood') state.theme = data.theme;
       if (Number.isInteger(data.level) && data.level >= 1 && data.level <= 6) state.level = data.level;
       if (data.evalStrength === 'fast' || data.evalStrength === 'deep') state.evalStrength = data.evalStrength;
       if (data.humanSide === E.W || data.humanSide === E.B) state.humanSide = data.humanSide;
       if (data.mode === 'ai' || data.mode === 'local') state.mode = data.mode;
-      if (data.startQfen) {
+      if (typeof data.startQfen === 'string' && data.startQfen) {
         const s0 = E.fromQFEN(data.startQfen);
         if (s0) {
           const states = [s0];
@@ -7936,10 +8379,14 @@ if (typeof module !== 'undefined' && module.exports) {
           state.startState = s0;
           state.history = moves;
           state.states = states;
-          state.viewPly = Math.max(0, Math.min(states.length - 1, Number(data.viewPly) || states.length - 1));
+          const vp = Number.isInteger(data.viewPly) ? data.viewPly : states.length - 1;
+          state.viewPly = Math.max(0, Math.min(states.length - 1, vp));
         }
       }
-    } catch {}
+      if (sv < SCHEMA_VERSION) savePreferences();
+    } catch {
+      clearSavedPreferences();
+    }
   }
 
   // Language & i18n
@@ -7991,7 +8438,25 @@ if (typeof module !== 'undefined' && module.exports) {
     }
 
     const searchInput = $('studySearchInput');
-    if (searchInput) searchInput.placeholder = state.resolvedLang.startsWith('zh') ? '搜尋名局或關鍵字…' : 'Search studies…';
+    if (searchInput) searchInput.placeholder = t('searchStudies');
+
+    if ($('quickShareBtn')) {
+      $('quickShareBtn').setAttribute('aria-label', t('shareBtn'));
+      $('quickShareBtn').setAttribute('title', t('shareBtn'));
+    }
+    if ($('help')) {
+      $('help').setAttribute('aria-label', t('help'));
+      $('help').setAttribute('title', t('help'));
+    }
+    if ($('language')) $('language').setAttribute('aria-label', t('language'));
+    if ($('levelSelect')) $('levelSelect').setAttribute('aria-label', t('levelLabel'));
+    if ($('studyFirstBtn')) $('studyFirstBtn').setAttribute('aria-label', t('firstMove'));
+    if ($('studyPrevBtn')) $('studyPrevBtn').setAttribute('aria-label', t('prevMove'));
+    if ($('studyNextBtn')) $('studyNextBtn').setAttribute('aria-label', t('nextMove'));
+    if ($('studyLastBtn')) $('studyLastBtn').setAttribute('aria-label', t('lastMove'));
+    for (const btn of document.querySelectorAll('[data-close-dialog]')) {
+      btn.setAttribute('aria-label', t('close'));
+    }
 
     updateAllUI();
   }
@@ -8618,6 +9083,11 @@ if (typeof module !== 'undefined' && module.exports) {
     if (backStudyBtn) {
       backStudyBtn.hidden = !(state.studySnapshot && state.mode !== 'study');
     }
+
+    const resultShareBtn = $('resultShareBtn');
+    if (resultShareBtn) {
+      resultShareBtn.hidden = !(cur.winner || state.resignedSide);
+    }
   }
 
   function updateControlsUI() {
@@ -8645,6 +9115,7 @@ if (typeof module !== 'undefined' && module.exports) {
     evalBtn.disabled = isSpec || (isOnline && !P.canUseAssist(state.pvpRules, state.pvpMySide));
 
     $('wallOrientLabel').textContent = state.wallOrient === 'h' ? t('wallHoriz') : t('wallVert');
+    if ($('wallOrientIcon')) $('wallOrientIcon').textContent = state.wallOrient === 'h' ? '▬' : '▮';
 
     const oppBar = $('pvpOppAssistBar');
     if (oppBar) {
@@ -8888,17 +9359,7 @@ if (typeof module !== 'undefined' && module.exports) {
 
   // Share Dialog
   function buildShareUrl() {
-    const url = new URL(location.href);
-    url.search = '';
-    if ((state.mode === 'online' || state.mode === 'spectator') && state.pvpRoomCode) {
-      url.searchParams.set('room', state.pvpRoomCode);
-    } else {
-      const cur = currentBoardState();
-      const initQ = E.toQFEN(E.createInitialState());
-      const curQ = E.toQFEN(cur);
-      if (curQ !== initQ) url.searchParams.set('qfen', curQ);
-    }
-    return url.toString();
+    return getCleanShareUrl(true);
   }
 
   function openShareDialog() {
@@ -9322,6 +9783,8 @@ if (typeof module !== 'undefined' && module.exports) {
     });
 
     // Share controls
+    $('resultShareBtn').addEventListener('click', ev => performQuickShare(ev.target));
+    $('shareNativeBtn').addEventListener('click', ev => performQuickShare(ev.target, $('shareUrlInput').value));
     $('shareCopyUrlBtn').addEventListener('click', ev => copyText($('shareUrlInput').value, ev.target));
     $('shareCopyRecordBtn').addEventListener('click', ev => {
       const rec = E.formatMoveList(state.history.slice(0, state.viewPly), state.startState) || E.toQFEN(currentBoardState());
@@ -9385,20 +9848,59 @@ if (typeof module !== 'undefined' && module.exports) {
       }
     });
 
-    // Dialog close buttons
+    // Dialog close buttons & backdrop click
     for (const btn of document.querySelectorAll('[data-close-dialog]')) {
       btn.addEventListener('click', () => {
         const dlg = btn.closest('dialog');
         if (dlg && dlg.open) dlg.close();
       });
     }
+    for (const dlg of document.querySelectorAll('dialog.app-dialog')) {
+      dlg.addEventListener('click', ev => {
+        if (ev.target === dlg && dlg.open) dlg.close();
+      });
+    }
 
-    // Keyboard shortcuts: R to rotate wall, Escape to cancel pending wall
+    // Error recovery escape hatch buttons (safe for fixed offline HTML)
+    $('errResetBtn').addEventListener('click', () => {
+      clearSavedPreferences();
+      state.lang = 'auto';
+      state.theme = 'wood';
+      state.level = 4;
+      state.evalStrength = 'deep';
+      state.humanSide = E.W;
+      state.mode = 'ai';
+      state.aiBusy = false;
+      stopStudyAuto();
+      const banner = $('runtimeErrorBanner');
+      if (banner) banner.hidden = true;
+      try {
+        window.history.go(0);
+      } catch {
+        applyLanguage();
+        startNewGame(null, false);
+      }
+    });
+    $('errReloadBtn').addEventListener('click', () => {
+      state.aiBusy = false;
+      const banner = $('runtimeErrorBanner');
+      if (banner) banner.hidden = true;
+      try {
+        window.history.go(0);
+      } catch {
+        updateAllUI();
+      }
+    });
+
+    // Keyboard shortcuts: R to rotate wall, ? to open help, Escape to cancel pending wall
     document.addEventListener('keydown', ev => {
       if (ev.target && (ev.target.tagName === 'INPUT' || ev.target.tagName === 'TEXTAREA' || ev.target.tagName === 'SELECT')) return;
       if (ev.key === 'r' || ev.key === 'R') {
         toggleWallOrientation();
-      } else if (ev.key === 'Escape' && state.pendingWall) {
+      } else if (ev.key === '?' && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+        const helpDlg = $('helpDialog');
+        if (helpDlg && !helpDlg.open) helpDlg.showModal();
+      } else if (ev.key === 'Escape' && state.pendingWall && !document.querySelector('dialog[open]')) {
         state.pendingWall = null;
         renderBoard();
       }
@@ -9406,6 +9908,14 @@ if (typeof module !== 'undefined' && module.exports) {
   }
 
   function init() {
+    window.addEventListener('error', ev => {
+      if (ev && ev.target && ev.target !== window) return;
+      showRuntimeErrorBanner();
+    });
+    window.addEventListener('unhandledrejection', () => {
+      showRuntimeErrorBanner();
+    });
+
     if ($('version') && typeof RELEASE !== 'undefined') {
       $('version').textContent = RELEASE;
     }

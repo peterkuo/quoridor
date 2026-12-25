@@ -2,7 +2,7 @@
 
 // Adapt this guard when replacing the counter. Preserve any work in progress.
 function canApplyUpdate() {
-  return count === 0;
+  return typeof count !== 'undefined' ? count === 0 : !document.querySelector('.move-chip');
 }
 
 const installedMode = navigator.standalone === true ||

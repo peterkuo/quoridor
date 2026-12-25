@@ -6,8 +6,13 @@
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f4f1e8">
   <meta name="description" content="Quoridor — a calm, offline 9×9 strategic corridor board game against a 6-level AI with move evaluation, classic studies, endgame setup, and online P2P.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Quoridor — 步步為營">
+  <meta property="og:description" content="A calm, offline 9×9 strategic corridor board game against a calibrated 6-level AI with move evaluation, classic studies, endgame setup, and online P2P.">
   <title>Quoridor</title>
   <!-- web:head -->
+  <meta property="og:url" content="https://peterkuo.github.io/quoridor/">
+  <meta property="og:image" content="https://peterkuo.github.io/quoridor/icons/app-512.png">
   <link rel="canonical" href="https://peterkuo.github.io/quoridor/">
   <link rel="alternate" hreflang="x-default" href="https://peterkuo.github.io/quoridor/">
   <link rel="alternate" hreflang="en" href="https://peterkuo.github.io/quoridor/?lang=en">
@@ -75,7 +80,7 @@
           <div class="wall-rack" id="topWallRack" aria-label="Remaining walls"></div>
         </div>
 
-        <div id="boardWrap" class="board-wrap">
+        <div id="boardWrap" class="board-wrap" dir="ltr">
           <svg id="boardSvg" viewBox="0 0 480 480" role="application" aria-label="Quoridor 9x9 board"></svg>
           <div id="pendingWallBar" class="pending-wall-bar" hidden>
             <span id="pendingWallLabel" class="pending-wall-label"></span>
@@ -98,6 +103,7 @@
         <div class="status-bar" role="status" aria-live="polite">
           <span id="statusText"></span>
           <div class="status-right">
+            <button id="resultShareBtn" type="button" class="mini-pill primary-btn" hidden data-text="shareBtn">Share</button>
             <button id="resumeAiBtn" type="button" class="mini-pill" hidden data-text="resumeAiFromHere">▶ Let AI move</button>
             <button id="backToStudyBtn" type="button" class="mini-pill" hidden data-text="backToStudy">↩ Back to study</button>
             <span id="statusMeta" dir="ltr"></span>
@@ -121,6 +127,7 @@
           </div>
           <div class="eval-bar-track" aria-hidden="true">
             <div id="evalBarFill" class="eval-bar-fill"></div>
+            <span class="eval-mid-tick"></span>
           </div>
           <div class="eval-detail" id="evalDetail"></div>
         </div>
@@ -170,7 +177,7 @@
               <option value="deep" selected data-text="evalDeep">Deep</option>
             </select>
             <button id="wallOrientBtn" type="button" title="Toggle wall orientation (R)">
-              <span class="btn-icon" aria-hidden="true">↻</span>
+              <span id="wallOrientIcon" class="btn-icon wall-orient-icon" aria-hidden="true">▬</span>
               <span id="wallOrientLabel" class="btn-label" data-text="wallHoriz">Horiz wall</span>
             </button>
           </div>
@@ -205,11 +212,19 @@
               <button id="openSetupBtn" type="button" class="mini-pill" data-text="setupShort">Setup</button>
             </div>
           </div>
-          <div id="moveLog" class="move-log" aria-label="Move history"></div>
+          <div id="moveLog" class="move-log" dir="ltr" aria-label="Move history"></div>
         </div>
       </aside>
     </div>
   </main>
+
+  <div id="runtimeErrorBanner" class="error-banner" hidden role="alert">
+    <span id="errBannerText" data-text="errBannerText">Something went wrong.</span>
+    <div class="error-banner-actions">
+      <button id="errResetBtn" type="button" class="small-btn" data-text="errResetBtn">Reset settings</button>
+      <button id="errReloadBtn" type="button" class="small-btn primary-btn" data-text="errReloadBtn">Reload</button>
+    </div>
+  </div>
 
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
 
@@ -391,7 +406,8 @@
       <div id="shareQrBox" class="share-qr-box" aria-label="QR Code"></div>
       <input id="shareUrlInput" type="text" readonly dir="ltr" class="share-url-input">
       <div class="dialog-actions">
-        <button id="shareCopyUrlBtn" type="button" class="small-btn primary-btn" data-text="copyLink">Copy link</button>
+        <button id="shareNativeBtn" type="button" class="small-btn primary-btn" data-text="shareNow">Share…</button>
+        <button id="shareCopyUrlBtn" type="button" class="small-btn" data-text="copyLink">Copy link</button>
         <button id="shareCopyRecordBtn" type="button" class="small-btn" data-text="copyRecord">Copy record</button>
       </div>
     </div>

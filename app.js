@@ -8,6 +8,8 @@
   const P = BoardPvP;
 
   const STORAGE_KEY = 'quoridor_state_v1';
+  const SCHEMA_VERSION = 1;
+  const CANONICAL_URL = 'https://peterkuo.github.io/quoridor/';
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
   const $ = id => document.getElementById(id);
@@ -73,33 +75,86 @@
     return (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
   }
 
-  // Toast popover near anchor
+  // Toast popover near anchor (1.8s non-shifting auto-fade)
   let toastTimer = null;
+  let toastHideTimer = null;
   function showToast(msg, anchorEl = null) {
     const el = $('appToast');
     if (!el) return;
     el.textContent = msg;
+    if (toastTimer) clearTimeout(toastTimer);
+    if (toastHideTimer) clearTimeout(toastHideTimer);
     try {
       if (!el.matches(':popover-open')) el.showPopover();
     } catch {
       el.style.display = 'block';
     }
+    const toastW = Math.min(300, Math.max(80, el.offsetWidth || 120));
     if (anchorEl && anchorEl.getBoundingClientRect) {
       const rect = anchorEl.getBoundingClientRect();
-      const top = Math.max(10, Math.min(window.innerHeight - 48, rect.bottom + 6));
-      const left = Math.max(12, Math.min(window.innerWidth - 260, rect.left));
+      const top = Math.max(10, Math.min(window.innerHeight - 52, rect.bottom + 8));
+      const left = Math.max(12, Math.min(window.innerWidth - toastW - 12, rect.left));
       el.style.top = top + 'px';
       el.style.left = left + 'px';
+      el.style.transform = 'none';
     } else {
       el.style.top = '18px';
       el.style.left = '50%';
       el.style.transform = 'translateX(-50%)';
     }
-    if (anchorEl) el.style.transform = 'none';
-    if (toastTimer) clearTimeout(toastTimer);
+    requestAnimationFrame(() => el.classList.add('is-visible'));
     toastTimer = setTimeout(() => {
-      try { el.hidePopover(); } catch { el.style.display = 'none'; }
-    }, 2400);
+      el.classList.remove('is-visible');
+      toastHideTimer = setTimeout(() => {
+        try { el.hidePopover(); } catch { el.style.display = 'none'; }
+      }, 220);
+    }, 1800);
+  }
+
+  function showRuntimeErrorBanner() {
+    const banner = $('runtimeErrorBanner');
+    if (banner) banner.hidden = false;
+  }
+
+  function getCleanShareUrl(includeState = false) {
+    try {
+      if (location.protocol === 'https:' || location.protocol === 'http:') {
+        const isLocal = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
+        const base = isLocal ? CANONICAL_URL : (location.origin + location.pathname);
+        const url = new URL(base);
+        if (includeState) {
+          if ((state.mode === 'online' || state.mode === 'spectator') && state.pvpRoomCode) {
+            url.searchParams.set('room', state.pvpRoomCode);
+          } else {
+            const curQ = E.toQFEN(currentBoardState());
+            const initQ = E.toQFEN(E.createInitialState());
+            if (curQ !== initQ) url.searchParams.set('qfen', curQ);
+          }
+        }
+        return url.toString();
+      }
+    } catch {}
+    return CANONICAL_URL;
+  }
+
+  function performQuickShare(anchorEl, explicitUrl = null) {
+    const url = explicitUrl || getCleanShareUrl(false);
+    const title = t('appTitle');
+    const cur = currentBoardState();
+    let text = title;
+    if (state.resignedSide) text += ' — ' + (state.resignedSide === E.W ? t('resignW') : t('resignB'));
+    else if (cur.winner) text += ' — ' + (cur.winner === E.W ? t('winW') : t('winB'));
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      navigator.share({ title, text, url }).then(
+        () => showToast(t('toastShared'), anchorEl),
+        err => {
+          if (err && err.name === 'AbortError') return;
+          copyText(url, anchorEl);
+        }
+      );
+      return;
+    }
+    copyText(url, anchorEl);
   }
 
   function copyText(text, anchorEl) {
@@ -167,6 +222,7 @@
   function savePreferences() {
     try {
       const payload = {
+        schemaVersion: SCHEMA_VERSION,
         lang: state.lang,
         theme: state.theme,
         level: state.level,
@@ -181,18 +237,44 @@
     } catch {}
   }
 
-  function loadPreferences() {
+  function clearSavedPreferences() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return;
-      const data = JSON.parse(raw);
-      if (data.lang) state.lang = data.lang;
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {}
+  }
+
+  function loadPreferences() {
+    let raw = null;
+    try {
+      raw = localStorage.getItem(STORAGE_KEY);
+    } catch {
+      return;
+    }
+    if (!raw) return;
+    let data = null;
+    try {
+      data = JSON.parse(raw);
+    } catch {
+      clearSavedPreferences();
+      return;
+    }
+    if (!data || typeof data !== 'object' || Array.isArray(data)) {
+      clearSavedPreferences();
+      return;
+    }
+    // Migrate legacy v0 data (without schemaVersion) gracefully; ignore unknown future schemas
+    const sv = data.schemaVersion === undefined ? 0 : Number(data.schemaVersion);
+    if (!Number.isFinite(sv) || sv > SCHEMA_VERSION) return;
+    try {
+      if (typeof data.lang === 'string' && (data.lang === 'auto' || messages[data.lang])) {
+        state.lang = data.lang;
+      }
       if (data.theme === 'green' || data.theme === 'wood') state.theme = data.theme;
       if (Number.isInteger(data.level) && data.level >= 1 && data.level <= 6) state.level = data.level;
       if (data.evalStrength === 'fast' || data.evalStrength === 'deep') state.evalStrength = data.evalStrength;
       if (data.humanSide === E.W || data.humanSide === E.B) state.humanSide = data.humanSide;
       if (data.mode === 'ai' || data.mode === 'local') state.mode = data.mode;
-      if (data.startQfen) {
+      if (typeof data.startQfen === 'string' && data.startQfen) {
         const s0 = E.fromQFEN(data.startQfen);
         if (s0) {
           const states = [s0];
@@ -211,10 +293,14 @@
           state.startState = s0;
           state.history = moves;
           state.states = states;
-          state.viewPly = Math.max(0, Math.min(states.length - 1, Number(data.viewPly) || states.length - 1));
+          const vp = Number.isInteger(data.viewPly) ? data.viewPly : states.length - 1;
+          state.viewPly = Math.max(0, Math.min(states.length - 1, vp));
         }
       }
-    } catch {}
+      if (sv < SCHEMA_VERSION) savePreferences();
+    } catch {
+      clearSavedPreferences();
+    }
   }
 
   // Language & i18n
@@ -266,7 +352,25 @@
     }
 
     const searchInput = $('studySearchInput');
-    if (searchInput) searchInput.placeholder = state.resolvedLang.startsWith('zh') ? '搜尋名局或關鍵字…' : 'Search studies…';
+    if (searchInput) searchInput.placeholder = t('searchStudies');
+
+    if ($('quickShareBtn')) {
+      $('quickShareBtn').setAttribute('aria-label', t('shareBtn'));
+      $('quickShareBtn').setAttribute('title', t('shareBtn'));
+    }
+    if ($('help')) {
+      $('help').setAttribute('aria-label', t('help'));
+      $('help').setAttribute('title', t('help'));
+    }
+    if ($('language')) $('language').setAttribute('aria-label', t('language'));
+    if ($('levelSelect')) $('levelSelect').setAttribute('aria-label', t('levelLabel'));
+    if ($('studyFirstBtn')) $('studyFirstBtn').setAttribute('aria-label', t('firstMove'));
+    if ($('studyPrevBtn')) $('studyPrevBtn').setAttribute('aria-label', t('prevMove'));
+    if ($('studyNextBtn')) $('studyNextBtn').setAttribute('aria-label', t('nextMove'));
+    if ($('studyLastBtn')) $('studyLastBtn').setAttribute('aria-label', t('lastMove'));
+    for (const btn of document.querySelectorAll('[data-close-dialog]')) {
+      btn.setAttribute('aria-label', t('close'));
+    }
 
     updateAllUI();
   }
@@ -893,6 +997,11 @@
     if (backStudyBtn) {
       backStudyBtn.hidden = !(state.studySnapshot && state.mode !== 'study');
     }
+
+    const resultShareBtn = $('resultShareBtn');
+    if (resultShareBtn) {
+      resultShareBtn.hidden = !(cur.winner || state.resignedSide);
+    }
   }
 
   function updateControlsUI() {
@@ -920,6 +1029,7 @@
     evalBtn.disabled = isSpec || (isOnline && !P.canUseAssist(state.pvpRules, state.pvpMySide));
 
     $('wallOrientLabel').textContent = state.wallOrient === 'h' ? t('wallHoriz') : t('wallVert');
+    if ($('wallOrientIcon')) $('wallOrientIcon').textContent = state.wallOrient === 'h' ? '▬' : '▮';
 
     const oppBar = $('pvpOppAssistBar');
     if (oppBar) {
@@ -1163,17 +1273,7 @@
 
   // Share Dialog
   function buildShareUrl() {
-    const url = new URL(location.href);
-    url.search = '';
-    if ((state.mode === 'online' || state.mode === 'spectator') && state.pvpRoomCode) {
-      url.searchParams.set('room', state.pvpRoomCode);
-    } else {
-      const cur = currentBoardState();
-      const initQ = E.toQFEN(E.createInitialState());
-      const curQ = E.toQFEN(cur);
-      if (curQ !== initQ) url.searchParams.set('qfen', curQ);
-    }
-    return url.toString();
+    return getCleanShareUrl(true);
   }
 
   function openShareDialog() {
@@ -1597,6 +1697,8 @@
     });
 
     // Share controls
+    $('resultShareBtn').addEventListener('click', ev => performQuickShare(ev.target));
+    $('shareNativeBtn').addEventListener('click', ev => performQuickShare(ev.target, $('shareUrlInput').value));
     $('shareCopyUrlBtn').addEventListener('click', ev => copyText($('shareUrlInput').value, ev.target));
     $('shareCopyRecordBtn').addEventListener('click', ev => {
       const rec = E.formatMoveList(state.history.slice(0, state.viewPly), state.startState) || E.toQFEN(currentBoardState());
@@ -1660,20 +1762,59 @@
       }
     });
 
-    // Dialog close buttons
+    // Dialog close buttons & backdrop click
     for (const btn of document.querySelectorAll('[data-close-dialog]')) {
       btn.addEventListener('click', () => {
         const dlg = btn.closest('dialog');
         if (dlg && dlg.open) dlg.close();
       });
     }
+    for (const dlg of document.querySelectorAll('dialog.app-dialog')) {
+      dlg.addEventListener('click', ev => {
+        if (ev.target === dlg && dlg.open) dlg.close();
+      });
+    }
 
-    // Keyboard shortcuts: R to rotate wall, Escape to cancel pending wall
+    // Error recovery escape hatch buttons (safe for fixed offline HTML)
+    $('errResetBtn').addEventListener('click', () => {
+      clearSavedPreferences();
+      state.lang = 'auto';
+      state.theme = 'wood';
+      state.level = 4;
+      state.evalStrength = 'deep';
+      state.humanSide = E.W;
+      state.mode = 'ai';
+      state.aiBusy = false;
+      stopStudyAuto();
+      const banner = $('runtimeErrorBanner');
+      if (banner) banner.hidden = true;
+      try {
+        window.history.go(0);
+      } catch {
+        applyLanguage();
+        startNewGame(null, false);
+      }
+    });
+    $('errReloadBtn').addEventListener('click', () => {
+      state.aiBusy = false;
+      const banner = $('runtimeErrorBanner');
+      if (banner) banner.hidden = true;
+      try {
+        window.history.go(0);
+      } catch {
+        updateAllUI();
+      }
+    });
+
+    // Keyboard shortcuts: R to rotate wall, ? to open help, Escape to cancel pending wall
     document.addEventListener('keydown', ev => {
       if (ev.target && (ev.target.tagName === 'INPUT' || ev.target.tagName === 'TEXTAREA' || ev.target.tagName === 'SELECT')) return;
       if (ev.key === 'r' || ev.key === 'R') {
         toggleWallOrientation();
-      } else if (ev.key === 'Escape' && state.pendingWall) {
+      } else if (ev.key === '?' && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+        const helpDlg = $('helpDialog');
+        if (helpDlg && !helpDlg.open) helpDlg.showModal();
+      } else if (ev.key === 'Escape' && state.pendingWall && !document.querySelector('dialog[open]')) {
         state.pendingWall = null;
         renderBoard();
       }
@@ -1681,6 +1822,14 @@
   }
 
   function init() {
+    window.addEventListener('error', ev => {
+      if (ev && ev.target && ev.target !== window) return;
+      showRuntimeErrorBanner();
+    });
+    window.addEventListener('unhandledrejection', () => {
+      showRuntimeErrorBanner();
+    });
+
     if ($('version') && typeof RELEASE !== 'undefined') {
       $('version').textContent = RELEASE;
     }
