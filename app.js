@@ -116,23 +116,29 @@
     if (banner) banner.hidden = false;
   }
 
-  function getCleanShareUrl(includeState = false) {
+  function getCleanBaseUrl() {
     try {
       if (location.protocol === 'https:' || location.protocol === 'http:') {
         const isLocal = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
-        const base = isLocal ? CANONICAL_URL : (location.origin + location.pathname);
-        const url = new URL(base);
-        if (includeState) {
-          if ((state.mode === 'online' || state.mode === 'spectator') && state.pvpRoomCode) {
-            url.searchParams.set('room', state.pvpRoomCode);
-          } else {
-            const curQ = E.toQFEN(currentBoardState());
-            const initQ = E.toQFEN(E.createInitialState());
-            if (curQ !== initQ) url.searchParams.set('qfen', curQ);
-          }
-        }
-        return url.toString();
+        return isLocal ? CANONICAL_URL : (location.origin + location.pathname);
       }
+    } catch {}
+    return CANONICAL_URL;
+  }
+
+  function getCleanShareUrl(includeState = false) {
+    try {
+      const url = new URL(getCleanBaseUrl());
+      if (includeState) {
+        if ((state.mode === 'online' || state.mode === 'spectator') && state.pvpRoomCode) {
+          url.searchParams.set('room', state.pvpRoomCode);
+        } else {
+          const curQ = E.toQFEN(currentBoardState());
+          const initQ = E.toQFEN(E.createInitialState());
+          if (curQ !== initQ) url.searchParams.set('qfen', curQ);
+        }
+      }
+      return url.toString();
     } catch {}
     return CANONICAL_URL;
   }
@@ -372,6 +378,7 @@
       btn.setAttribute('aria-label', t('close'));
     }
 
+    resetNewGameConfirm();
     updateAllUI();
   }
 
@@ -464,6 +471,31 @@
     bg.setAttribute('rx', '10');
     bg.setAttribute('fill', 'var(--board-groove)');
     svg.appendChild(bg);
+
+    // Subtle goal baseline indicators (synced with board flip)
+    const topGoalFill = state.flipped ? 'var(--pawn-b)' : 'var(--pawn-w)';
+    const botGoalFill = state.flipped ? 'var(--pawn-w)' : 'var(--pawn-b)';
+    const topGoalBar = document.createElementNS(SVG_NS, 'rect');
+    topGoalBar.setAttribute('x', String(BOARD_PAD));
+    topGoalBar.setAttribute('y', String(BOARD_PAD - 7));
+    topGoalBar.setAttribute('width', String(9 * CELL_SZ + 8 * GROOVE_SZ));
+    topGoalBar.setAttribute('height', '4');
+    topGoalBar.setAttribute('rx', '2');
+    topGoalBar.setAttribute('fill', topGoalFill);
+    topGoalBar.setAttribute('opacity', '0.78');
+    topGoalBar.setAttribute('pointer-events', 'none');
+    svg.appendChild(topGoalBar);
+
+    const botGoalBar = document.createElementNS(SVG_NS, 'rect');
+    botGoalBar.setAttribute('x', String(BOARD_PAD));
+    botGoalBar.setAttribute('y', String(BOARD_PAD + 9 * CELL_SZ + 8 * GROOVE_SZ + 3));
+    botGoalBar.setAttribute('width', String(9 * CELL_SZ + 8 * GROOVE_SZ));
+    botGoalBar.setAttribute('height', '4');
+    botGoalBar.setAttribute('rx', '2');
+    botGoalBar.setAttribute('fill', botGoalFill);
+    botGoalBar.setAttribute('opacity', '0.78');
+    botGoalBar.setAttribute('pointer-events', 'none');
+    svg.appendChild(botGoalBar);
 
     // Coordinate labels
     for (let i = 0; i < 9; i++) {
@@ -615,43 +647,84 @@
       svg.appendChild(pRect);
     }
 
-    // Interactive groove hit targets (8x8 intersections)
+    // Interactive groove hit targets: full groove segments + 8x8 intersections (zero dead zones)
     if (interactive && cur.wallsLeft[E.sideIndex(cur.turn)] > 0) {
+      const attachGrooveHit = (hit, wr, wc, forcedOrient) => {
+        hit.setAttribute('fill', 'transparent');
+        hit.setAttribute('class', 'groove-hit');
+        hit.style.cursor = 'pointer';
+        hit.addEventListener('pointerenter', ev => {
+          if (ev.pointerType === 'mouse') {
+            const o = forcedOrient || state.wallOrient;
+            state.hoverWall = { o, wr, wc };
+            renderBoard();
+          }
+        });
+        hit.addEventListener('pointerleave', ev => {
+          if (ev.pointerType === 'mouse' && state.hoverWall && state.hoverWall.wr === wr && state.hoverWall.wc === wc) {
+            state.hoverWall = null;
+            renderBoard();
+          }
+        });
+        hit.addEventListener('contextmenu', ev => {
+          ev.preventDefault();
+          toggleWallOrientation();
+          state.hoverWall = { o: state.wallOrient, wr, wc };
+          renderBoard();
+        });
+        hit.addEventListener('click', ev => {
+          ev.stopPropagation();
+          if (forcedOrient && state.wallOrient !== forcedOrient) {
+            state.wallOrient = forcedOrient;
+            updateControlsUI();
+          }
+          handleGrooveClick(wr, wc, ev);
+        });
+        svg.appendChild(hit);
+      };
+
+      // Horizontal groove segments between vertically adjacent cells
+      for (let vwr = 0; vwr < 8; vwr++) {
+        for (let vc = 0; vc < 9; vc++) {
+          const vwc = vc <= 7 ? vc : 7;
+          const wr = state.flipped ? 7 - vwr : vwr;
+          const wc = state.flipped ? 7 - vwc : vwc;
+          const hit = document.createElementNS(SVG_NS, 'rect');
+          hit.setAttribute('x', String(BOARD_PAD + vc * STEP + 6));
+          hit.setAttribute('y', String(BOARD_PAD + vwr * STEP + CELL_SZ - 5));
+          hit.setAttribute('width', String(CELL_SZ - 12));
+          hit.setAttribute('height', String(GROOVE_SZ + 10));
+          attachGrooveHit(hit, wr, wc, 'h');
+        }
+      }
+
+      // Vertical groove segments between horizontally adjacent cells
+      for (let vr = 0; vr < 9; vr++) {
+        for (let vwc = 0; vwc < 8; vwc++) {
+          const vwr = vr <= 7 ? vr : 7;
+          const wr = state.flipped ? 7 - vwr : vwr;
+          const wc = state.flipped ? 7 - vwc : vwc;
+          const hit = document.createElementNS(SVG_NS, 'rect');
+          hit.setAttribute('x', String(BOARD_PAD + vwc * STEP + CELL_SZ - 5));
+          hit.setAttribute('y', String(BOARD_PAD + vr * STEP + 6));
+          hit.setAttribute('width', String(GROOVE_SZ + 10));
+          hit.setAttribute('height', String(CELL_SZ - 12));
+          attachGrooveHit(hit, wr, wc, 'v');
+        }
+      }
+
+      // 8x8 intersections on top (use current wallOrient)
       for (let wr = 0; wr < 8; wr++) {
         for (let wc = 0; wc < 8; wc++) {
           const { vwr, vwc } = visualWallRC(wr, wc);
           const cx = BOARD_PAD + vwc * STEP + CELL_SZ + GROOVE_SZ / 2;
           const cy = BOARD_PAD + vwr * STEP + CELL_SZ + GROOVE_SZ / 2;
           const hit = document.createElementNS(SVG_NS, 'rect');
-          hit.setAttribute('x', String(cx - 11));
-          hit.setAttribute('y', String(cy - 11));
-          hit.setAttribute('width', '22');
-          hit.setAttribute('height', '22');
-          hit.setAttribute('fill', 'transparent');
-          hit.style.cursor = 'pointer';
-          hit.addEventListener('pointerenter', ev => {
-            if (ev.pointerType === 'mouse') {
-              state.hoverWall = { o: state.wallOrient, wr, wc };
-              renderBoard();
-            }
-          });
-          hit.addEventListener('pointerleave', ev => {
-            if (ev.pointerType === 'mouse' && state.hoverWall && state.hoverWall.wr === wr && state.hoverWall.wc === wc) {
-              state.hoverWall = null;
-              renderBoard();
-            }
-          });
-          hit.addEventListener('contextmenu', ev => {
-            ev.preventDefault();
-            toggleWallOrientation();
-            state.hoverWall = { o: state.wallOrient, wr, wc };
-            renderBoard();
-          });
-          hit.addEventListener('click', ev => {
-            ev.stopPropagation();
-            handleGrooveClick(wr, wc, ev);
-          });
-          svg.appendChild(hit);
+          hit.setAttribute('x', String(cx - 12));
+          hit.setAttribute('y', String(cy - 12));
+          hit.setAttribute('width', '24');
+          hit.setAttribute('height', '24');
+          attachGrooveHit(hit, wr, wc, null);
         }
       }
     }
@@ -711,10 +784,12 @@
     renderWallRack($('topWallRack'), cur.wallsLeft[E.sideIndex(topSide)]);
     renderWallRack($('bottomWallRack'), cur.wallsLeft[E.sideIndex(botSide)]);
 
-    // Pending wall confirmation bar (for touchscreens)
+    // Pending wall confirmation bar (floating overlay, zero layout shift)
     const pBar = $('pendingWallBar');
     if (pBar) {
       if (state.pendingWall && interactive) {
+        const { vwr } = visualWallRC(state.pendingWall.wr, state.pendingWall.wc);
+        pBar.classList.toggle('at-top', vwr >= 5);
         pBar.hidden = false;
         $('pendingWallLabel').textContent = E.wallToStr(state.pendingWall.o, state.pendingWall.wr, state.pendingWall.wc);
       } else {
@@ -813,6 +888,7 @@
     state.pendingWall = null;
     state.hoverWall = null;
     state.evalResult = null;
+    resetNewGameConfirm();
 
     if (state.mode === 'online' && state.pvpSession && !fromRemote) {
       const mStr = E.moveToStr(move);
@@ -983,7 +1059,7 @@
       status = cur.turn === E.W ? t('turnW') : t('turnB');
     }
     $('statusText').textContent = status;
-    $('statusMeta').textContent = `#${state.viewPly}/${state.states.length - 1}`;
+    $('statusMeta').textContent = t('moveCounter', { cur: state.viewPly, total: state.states.length - 1 });
 
     // Resume AI button when viewing history or after swap in AI mode
     const resumeBtn = $('resumeAiBtn');
@@ -1025,9 +1101,17 @@
     $('swapBtn').disabled = isOnline || isSpec || state.aiBusy;
 
     const evalBtn = $('evalBtn');
+    const evalAllowed = canUseEvalNow();
+    if (!evalAllowed && state.evalOn) {
+      state.evalOn = false;
+      state.evalResult = null;
+    }
     evalBtn.setAttribute('aria-pressed', state.evalOn ? 'true' : 'false');
-    evalBtn.disabled = isSpec || (isOnline && !P.canUseAssist(state.pvpRules, state.pvpMySide));
+    evalBtn.disabled = !evalAllowed;
 
+    const cur = currentBoardState();
+    const noWallsLeft = cur.wallsLeft[E.sideIndex(cur.turn)] <= 0;
+    $('wallOrientBtn').disabled = isSpec || state.aiBusy || noWallsLeft || Boolean(cur.winner || state.resignedSide);
     $('wallOrientLabel').textContent = state.wallOrient === 'h' ? t('wallHoriz') : t('wallVert');
     if ($('wallOrientIcon')) $('wallOrientIcon').textContent = state.wallOrient === 'h' ? '▬' : '▮';
 
@@ -1052,7 +1136,21 @@
     renderMoveLog();
   }
 
+  let newGameConfirmTimer = null;
+  function resetNewGameConfirm() {
+    if (newGameConfirmTimer) {
+      clearTimeout(newGameConfirmTimer);
+      newGameConfirmTimer = null;
+    }
+    const btn = $('newGameBtn');
+    if (!btn) return;
+    delete btn.dataset.confirming;
+    const lbl = btn.querySelector('.btn-label');
+    if (lbl) lbl.textContent = t('newGame');
+  }
+
   function startNewGame(customStart = null, keepMode = true) {
+    resetNewGameConfirm();
     stopStudyAuto();
     if (!keepMode) state.mode = 'ai';
     state.startState = customStart ? E.cloneState(customStart) : E.createInitialState();
@@ -1063,6 +1161,7 @@
     state.pendingWall = null;
     state.hoverWall = null;
     state.evalResult = null;
+    resetNewGameConfirm();
     savePreferences();
     updateAllUI();
     if (state.mode === 'ai' && !state.startState.winner && state.startState.turn !== state.humanSide) {
@@ -1317,7 +1416,7 @@
     state.flipped = false;
     state.mode = 'online';
 
-    const roomUrl = new URL(location.href);
+    const roomUrl = new URL(getCleanBaseUrl());
     roomUrl.search = '';
     roomUrl.searchParams.set('room', code);
     $('pvpWaitingStatus').textContent = t('pvpWaiting', { code });
@@ -1479,6 +1578,7 @@
     });
 
     $('evalBtn').addEventListener('click', () => {
+      if (!canUseEvalNow()) return;
       state.evalOn = !state.evalOn;
       if (state.evalOn) runEvaluation();
       else {
@@ -1501,7 +1601,20 @@
       renderBoard();
     });
 
-    $('newGameBtn').addEventListener('click', () => startNewGame(null, true));
+    $('newGameBtn').addEventListener('click', () => {
+      const cur = currentBoardState();
+      const inProgress = state.history.length > 0 && !cur.winner && !state.resignedSide;
+      const btn = $('newGameBtn');
+      if (inProgress && btn.dataset.confirming !== 'true') {
+        btn.dataset.confirming = 'true';
+        const lbl = btn.querySelector('.btn-label');
+        if (lbl) lbl.textContent = t('confirmNewGame');
+        if (newGameConfirmTimer) clearTimeout(newGameConfirmTimer);
+        newGameConfirmTimer = setTimeout(resetNewGameConfirm, 3000);
+        return;
+      }
+      startNewGame(null, true);
+    });
     $('modeMenuBtn').addEventListener('click', () => $('modeDialog').showModal());
     $('themeBtn').addEventListener('click', () => {
       state.theme = state.theme === 'wood' ? 'green' : 'wood';
@@ -1564,7 +1677,6 @@
       $('studyDialog').showModal();
     };
     $('modeStudyBtn').addEventListener('click', openStudy);
-    $('openStudyBtn').addEventListener('click', openStudy);
 
     const openSetup = () => {
       if ($('modeDialog').open) $('modeDialog').close();
@@ -1576,13 +1688,11 @@
       $('setupDialog').showModal();
     };
     $('modeSetupBtn').addEventListener('click', openSetup);
-    $('openSetupBtn').addEventListener('click', openSetup);
 
     $('modeIoBtn').addEventListener('click', () => {
       $('modeDialog').close();
       openIoDialog();
     });
-    $('openIoBtn').addEventListener('click', openIoDialog);
 
     // Study controls
     $('studySearchInput').addEventListener('input', populateStudyList);
@@ -1637,7 +1747,7 @@
     });
     $('setupCopyLinkBtn').addEventListener('click', ev => {
       const s = readSetupStateFromInputs();
-      const url = new URL(location.href);
+      const url = new URL(getCleanBaseUrl());
       url.search = '';
       url.searchParams.set('qfen', E.toQFEN(s));
       copyText(url.toString(), ev.target);
@@ -1709,7 +1819,7 @@
     $('pvpCreateBtn').addEventListener('click', startPvpHost);
     $('pvpJoinBtn').addEventListener('click', () => startPvpJoin($('pvpCodeInput').value));
     $('pvpCopyRoomLinkBtn').addEventListener('click', ev => {
-      const url = new URL(location.href);
+      const url = new URL(getCleanBaseUrl());
       url.search = '';
       url.searchParams.set('room', state.pvpRoomCode);
       copyText(url.toString(), ev.target);

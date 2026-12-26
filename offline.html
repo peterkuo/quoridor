@@ -284,16 +284,27 @@ main {
 }
 
 .pending-wall-bar {
-  margin-top: 8px;
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  z-index: 20;
   padding: 8px 10px;
-  border-radius: 8px;
-  background: var(--surface);
-  border: 1px solid var(--accent);
+  border-radius: 10px;
+  background: rgba(251, 249, 243, 0.96);
+  border: 1.5px solid var(--accent);
+  box-shadow: 0 8px 24px rgba(24, 24, 20, 0.24);
+  backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
   flex-wrap: wrap;
+}
+
+.pending-wall-bar.at-top {
+  top: 10px;
+  bottom: auto;
 }
 
 .pending-wall-bar[hidden] {
@@ -387,17 +398,43 @@ main {
 .eval-head {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   gap: 8px;
   font-size: 0.9rem;
   margin-bottom: 6px;
 }
 
+.eval-head-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.eval-head-text span {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.eval-strength-select {
+  min-height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0 8px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
 .eval-bar-track {
   position: relative;
-  height: 10px;
+  height: 11px;
   border-radius: 999px;
-  background: #263238;
+  background: var(--pawn-b);
+  border: 1px solid var(--line);
   overflow: hidden;
   margin-bottom: 6px;
 }
@@ -405,7 +442,7 @@ main {
 .eval-bar-fill {
   height: 100%;
   width: 50%;
-  background: #c0392b;
+  background: var(--pawn-w);
   transition: width 0.25s ease;
 }
 
@@ -416,7 +453,8 @@ main {
   left: 50%;
   width: 2px;
   margin-left: -1px;
-  background: rgba(255, 255, 255, 0.72);
+  background: rgba(128, 128, 128, 0.85);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.28);
   pointer-events: none;
 }
 
@@ -477,17 +515,24 @@ main {
   gap: 8px;
 }
 
-.move-slot,
-.eval-slot,
-.mode-slot,
-.pvp-action-slot {
+.move-slot {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
 }
 
+.eval-slot,
+.mode-slot,
 .pvp-action-slot {
+  display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+#newGameBtn[data-confirming="true"] {
+  border-color: var(--danger);
+  color: var(--danger);
+  background: #fdf2f1;
 }
 
 .pvp-action-slot[hidden] {
@@ -942,6 +987,41 @@ main {
 }
 
 /* Help dialog & update controls */
+.help-prefs {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.pref-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.pref-row label,
+.pref-label {
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.pref-row select {
+  min-height: var(--tap-min);
+  min-width: 148px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.pref-row .small-btn {
+  gap: 6px;
+}
+
 .help-body h3 {
   margin: 0 0 4px;
   font-size: 0.96rem;
@@ -1042,7 +1122,8 @@ main {
 
 /* Responsive mobile layout (390x844 zero horizontal overflow) */
 @media (pointer: coarse) {
-  .mini-pill {
+  .mini-pill,
+  .eval-strength-select {
     min-height: var(--tap-min);
   }
 }
@@ -1055,21 +1136,31 @@ main {
 
   .topbar {
     gap: 6px;
+    flex-wrap: nowrap;
+  }
+
+  .title-group {
+    flex-wrap: nowrap;
+    gap: 6px;
+    overflow: hidden;
+  }
+
+  #appTitle {
+    font-size: 1.08rem;
+    white-space: nowrap;
   }
 
   .top-controls {
-    width: 100%;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
     justify-content: flex-end;
   }
 
-  #language {
-    min-width: 6.5rem;
-    flex: 0 1 auto;
-  }
-
   #levelSelect {
-    min-width: 5.5rem;
-    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 118px;
+    padding: 0 6px;
+    font-size: 0.8rem;
   }
 
   .mode-grid {
@@ -1083,6 +1174,12 @@ main {
 
   .move-log {
     max-height: 145px;
+  }
+}
+
+@media (max-width: 520px) {
+  .version-line {
+    display: none;
   }
 }
 
@@ -1108,7 +1205,6 @@ main {
         <select id="levelSelect" aria-label="Difficulty"></select>
         <span id="pvpRoomBadge" class="pvp-badge" hidden></span>
         <button id="pvpRulesBtn" type="button" class="mini-pill" hidden data-text="pvpRulesBtn">Rules</button>
-        <select id="language" aria-label="Language"></select>
         <button id="quickShareBtn" type="button" aria-label="Share" title="Share">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5l7 7-7 7"/><path d="M21 12H10a7 7 0 0 0-7 7v1"/></svg>
         </button>
@@ -1166,18 +1262,6 @@ main {
 
         <div id="pvpOppAssistBar" class="pvp-opp-assist" hidden></div>
 
-        <div id="evalPanel" class="eval-panel" hidden>
-          <div class="eval-head">
-            <strong id="evalHeadline"></strong>
-            <span id="evalSub" dir="ltr"></span>
-          </div>
-          <div class="eval-bar-track" aria-hidden="true">
-            <div id="evalBarFill" class="eval-bar-fill"></div>
-            <span class="eval-mid-tick"></span>
-          </div>
-          <div class="eval-detail" id="evalDetail"></div>
-        </div>
-
         <div id="studyControls" class="study-controls" hidden>
           <div class="study-header">
             <strong id="studyTitle"></strong>
@@ -1218,28 +1302,20 @@ main {
               <span class="btn-icon" aria-hidden="true">◎</span>
               <span class="btn-label" data-text="evaluate">Evaluate</span>
             </button>
-            <select id="evalStrengthSelect" aria-label="Evaluation strength">
-              <option value="fast" data-text="evalFast">Fast</option>
-              <option value="deep" selected data-text="evalDeep">Deep</option>
-            </select>
             <button id="wallOrientBtn" type="button" title="Toggle wall orientation (R)">
               <span id="wallOrientIcon" class="btn-icon wall-orient-icon" aria-hidden="true">▬</span>
-              <span id="wallOrientLabel" class="btn-label" data-text="wallHoriz">Horiz wall</span>
+              <span id="wallOrientLabel" class="btn-label" data-text="wallHoriz">Horizontal</span>
             </button>
           </div>
 
           <div class="mode-slot">
-            <button id="newGameBtn" type="button" class="primary-outline">
-              <span class="btn-icon" aria-hidden="true">↺</span>
-              <span class="btn-label" data-text="newGame">New game</span>
-            </button>
             <button id="modeMenuBtn" type="button">
               <span class="btn-icon" aria-hidden="true">☰</span>
               <span class="btn-label" data-text="modes">Modes</span>
             </button>
-            <button id="themeBtn" type="button" title="Board theme">
-              <span class="btn-icon" aria-hidden="true">◐</span>
-              <span id="themeLabel" class="btn-label" data-text="themeWood">Wood</span>
+            <button id="newGameBtn" type="button">
+              <span class="btn-icon" aria-hidden="true">↺</span>
+              <span class="btn-label" data-text="newGame">New game</span>
             </button>
           </div>
 
@@ -1249,14 +1325,27 @@ main {
           </div>
         </nav>
 
+        <div id="evalPanel" class="eval-panel" hidden>
+          <div class="eval-head">
+            <div class="eval-head-text">
+              <strong id="evalHeadline"></strong>
+              <span id="evalSub" dir="ltr"></span>
+            </div>
+            <select id="evalStrengthSelect" class="eval-strength-select" aria-label="Evaluation strength">
+              <option value="fast" data-text="evalFast">Fast</option>
+              <option value="deep" selected data-text="evalDeep">Deep</option>
+            </select>
+          </div>
+          <div class="eval-bar-track" aria-hidden="true">
+            <div id="evalBarFill" class="eval-bar-fill"></div>
+            <span class="eval-mid-tick"></span>
+          </div>
+          <div class="eval-detail" id="evalDetail"></div>
+        </div>
+
         <div class="move-log-wrap">
           <div class="move-log-head">
             <span data-text="moveHistory">Move history</span>
-            <div class="move-log-tools">
-              <button id="openIoBtn" type="button" class="mini-pill" data-text="saveLoadShort">Save / Load</button>
-              <button id="openStudyBtn" type="button" class="mini-pill" data-text="studyShort">Studies</button>
-              <button id="openSetupBtn" type="button" class="mini-pill" data-text="setupShort">Setup</button>
-            </div>
           </div>
           <div id="moveLog" class="move-log" dir="ltr" aria-label="Move history"></div>
         </div>
@@ -1466,6 +1555,20 @@ main {
       <button type="button" class="icon-close" data-close-dialog aria-label="Close">×</button>
     </div>
     <div class="dialog-body help-body">
+      <section class="help-prefs">
+        <h3 data-text="helpSettingsTitle">Preferences</h3>
+        <div class="pref-row">
+          <label for="language" data-text="language">Language</label>
+          <select id="language" aria-label="Language"></select>
+        </div>
+        <div class="pref-row">
+          <span class="pref-label" data-text="boardTheme">Board theme</span>
+          <button id="themeBtn" type="button" class="small-btn" title="Board theme">
+            <span class="btn-icon" aria-hidden="true">◐</span>
+            <span id="themeLabel" class="btn-label" data-text="themeWood">Wood</span>
+          </button>
+        </div>
+      </section>
       <section>
         <h3 data-text="helpRulesTitle">How to Play Quoridor</h3>
         <p data-text="helpRulesBody">Be the first pawn to reach any square on the opposite baseline. On your turn, either move your pawn one square (jumping straight over an adjacent opponent, or diagonally if a wall or edge blocks behind them) or place one of your 10 two-square walls. Walls may never completely block either player from reaching their goal.</p>
@@ -1505,7 +1608,7 @@ SOFTWARE.</pre></details></p>
     </div>
   </dialog>
 <script>
-const RELEASE = 'v002';
+const RELEASE = 'v003';
 </script>
 <script>
 'use strict';
@@ -1532,8 +1635,8 @@ const messages = {
     "evaluate": "Evaluate",
     "evalFast": "Fast",
     "evalDeep": "Deep",
-    "wallHoriz": "Horiz wall",
-    "wallVert": "Vert wall",
+    "wallHoriz": "Horizontal",
+    "wallVert": "Vertical",
     "newGame": "New game",
     "modes": "Modes",
     "themeWood": "Wood",
@@ -1686,7 +1789,11 @@ const messages = {
     "prevMove": "Previous",
     "nextMove": "Next",
     "lastMove": "Last",
-    "levelLabel": "Difficulty"
+    "levelLabel": "Difficulty",
+    "confirmNewGame": "Confirm new?",
+    "helpSettingsTitle": "Preferences",
+    "boardTheme": "Board theme",
+    "moveCounter": "{cur} / {total}"
   },
   "zh-TW": {
     "appTitle": "步步為營",
@@ -1863,7 +1970,11 @@ const messages = {
     "prevMove": "上一步",
     "nextMove": "下一步",
     "lastMove": "終局",
-    "levelLabel": "難度"
+    "levelLabel": "難度",
+    "confirmNewGame": "確定開新局？",
+    "helpSettingsTitle": "偏好設定",
+    "boardTheme": "棋盤主題",
+    "moveCounter": "第 {cur} / {total} 手"
   },
   "zh-CN": {
     "appTitle": "步步为营",
@@ -2040,7 +2151,11 @@ const messages = {
     "prevMove": "上一步",
     "nextMove": "下一步",
     "lastMove": "终局",
-    "levelLabel": "难度"
+    "levelLabel": "难度",
+    "confirmNewGame": "确定开新局？",
+    "helpSettingsTitle": "偏好设置",
+    "boardTheme": "棋盘主题",
+    "moveCounter": "第 {cur} / {total} 手"
   },
   "ja": {
     "appTitle": "コリドール",
@@ -2217,7 +2332,11 @@ const messages = {
     "prevMove": "前へ",
     "nextMove": "次へ",
     "lastMove": "最後",
-    "levelLabel": "難易度"
+    "levelLabel": "難易度",
+    "confirmNewGame": "新規開始？",
+    "helpSettingsTitle": "環境設定",
+    "boardTheme": "盤面テーマ",
+    "moveCounter": "{cur} / {total} 手"
   },
   "ko": {
     "appTitle": "쿼리도",
@@ -2394,7 +2513,11 @@ const messages = {
     "prevMove": "이전",
     "nextMove": "다음",
     "lastMove": "끝",
-    "levelLabel": "난이도"
+    "levelLabel": "난이도",
+    "confirmNewGame": "새 게임 확인?",
+    "helpSettingsTitle": "환경설정",
+    "boardTheme": "보드 테마",
+    "moveCounter": "{cur} / {total}수"
   },
   "es": {
     "appTitle": "Quoridor",
@@ -2571,7 +2694,11 @@ const messages = {
     "prevMove": "Anterior",
     "nextMove": "Siguiente",
     "lastMove": "Final",
-    "levelLabel": "Dificultad"
+    "levelLabel": "Dificultad",
+    "confirmNewGame": "¿Nueva partida?",
+    "helpSettingsTitle": "Preferencias",
+    "boardTheme": "Tema del tablero",
+    "moveCounter": "{cur} / {total}"
   },
   "pt": {
     "appTitle": "Quoridor",
@@ -2748,7 +2875,11 @@ const messages = {
     "prevMove": "Anterior",
     "nextMove": "Próximo",
     "lastMove": "Final",
-    "levelLabel": "Dificuldade"
+    "levelLabel": "Dificuldade",
+    "confirmNewGame": "Confirmar novo?",
+    "helpSettingsTitle": "Preferências",
+    "boardTheme": "Tema do tabuleiro",
+    "moveCounter": "{cur} / {total}"
   },
   "fr": {
     "appTitle": "Quoridor",
@@ -2925,7 +3056,11 @@ const messages = {
     "prevMove": "Précédent",
     "nextMove": "Suivant",
     "lastMove": "Fin",
-    "levelLabel": "Difficulté"
+    "levelLabel": "Difficulté",
+    "confirmNewGame": "Confirmer ?",
+    "helpSettingsTitle": "Préférences",
+    "boardTheme": "Thème du plateau",
+    "moveCounter": "{cur} / {total}"
   },
   "de": {
     "appTitle": "Quoridor",
@@ -3102,7 +3237,11 @@ const messages = {
     "prevMove": "Zurück",
     "nextMove": "Weiter",
     "lastMove": "Ende",
-    "levelLabel": "Schwierigkeit"
+    "levelLabel": "Schwierigkeit",
+    "confirmNewGame": "Neu starten?",
+    "helpSettingsTitle": "Einstellungen",
+    "boardTheme": "Brett-Design",
+    "moveCounter": "{cur} / {total}"
   },
   "it": {
     "appTitle": "Quoridor",
@@ -3279,7 +3418,11 @@ const messages = {
     "prevMove": "Precedente",
     "nextMove": "Successivo",
     "lastMove": "Fine",
-    "levelLabel": "Difficoltà"
+    "levelLabel": "Difficoltà",
+    "confirmNewGame": "Nuova partita?",
+    "helpSettingsTitle": "Preferenze",
+    "boardTheme": "Tema scacchiera",
+    "moveCounter": "{cur} / {total}"
   },
   "ru": {
     "appTitle": "Коридор",
@@ -3456,7 +3599,11 @@ const messages = {
     "prevMove": "Назад",
     "nextMove": "Вперёд",
     "lastMove": "Конец",
-    "levelLabel": "Сложность"
+    "levelLabel": "Сложность",
+    "confirmNewGame": "Начать заново?",
+    "helpSettingsTitle": "Настройки",
+    "boardTheme": "Тема доски",
+    "moveCounter": "{cur} / {total}"
   },
   "tr": {
     "appTitle": "Quoridor",
@@ -3633,7 +3780,11 @@ const messages = {
     "prevMove": "Önceki",
     "nextMove": "Sonraki",
     "lastMove": "Son",
-    "levelLabel": "Zorluk"
+    "levelLabel": "Zorluk",
+    "confirmNewGame": "Yeni oyun?",
+    "helpSettingsTitle": "Tercihler",
+    "boardTheme": "Tahta teması",
+    "moveCounter": "{cur} / {total}"
   },
   "ar": {
     "appTitle": "كوريدور",
@@ -3810,7 +3961,11 @@ const messages = {
     "prevMove": "السابق",
     "nextMove": "التالي",
     "lastMove": "الأخير",
-    "levelLabel": "الصعوبة"
+    "levelLabel": "الصعوبة",
+    "confirmNewGame": "تأكيد لعبة جديدة؟",
+    "helpSettingsTitle": "التفضيلات",
+    "boardTheme": "مظهر اللوحة",
+    "moveCounter": "{cur} / {total}"
   },
   "hi": {
     "appTitle": "क्वोरिडोर",
@@ -3987,7 +4142,11 @@ const messages = {
     "prevMove": "पिछला",
     "nextMove": "अगला",
     "lastMove": "अंतिम",
-    "levelLabel": "कठिनाई"
+    "levelLabel": "कठिनाई",
+    "confirmNewGame": "नया खेल शुरू करें?",
+    "helpSettingsTitle": "प्राथमिकताएँ",
+    "boardTheme": "बोर्ड थीम",
+    "moveCounter": "{cur} / {total}"
   },
   "bn": {
     "appTitle": "কোরিডোর",
@@ -4164,7 +4323,11 @@ const messages = {
     "prevMove": "পূর্ববর্তী",
     "nextMove": "পরবর্তী",
     "lastMove": "শেষ",
-    "levelLabel": "কঠিনতা"
+    "levelLabel": "কঠিনতা",
+    "confirmNewGame": "নতুন খেলা?",
+    "helpSettingsTitle": "পছন্দসমূহ",
+    "boardTheme": "বোর্ড থিম",
+    "moveCounter": "{cur} / {total}"
   },
   "id": {
     "appTitle": "Quoridor",
@@ -4341,7 +4504,11 @@ const messages = {
     "prevMove": "Sebelumnya",
     "nextMove": "Berikutnya",
     "lastMove": "Akhir",
-    "levelLabel": "Kesulitan"
+    "levelLabel": "Kesulitan",
+    "confirmNewGame": "Mulai baru?",
+    "helpSettingsTitle": "Preferensi",
+    "boardTheme": "Tema papan",
+    "moveCounter": "{cur} / {total}"
   },
   "vi": {
     "appTitle": "Quoridor",
@@ -4518,7 +4685,11 @@ const messages = {
     "prevMove": "Trước",
     "nextMove": "Sau",
     "lastMove": "Cuối",
-    "levelLabel": "Độ khó"
+    "levelLabel": "Độ khó",
+    "confirmNewGame": "Bắt đầu ván mới?",
+    "helpSettingsTitle": "Tùy chọn",
+    "boardTheme": "Giao diện bàn cờ",
+    "moveCounter": "{cur} / {total}"
   },
   "th": {
     "appTitle": "ควอริดอร์",
@@ -4695,7 +4866,11 @@ const messages = {
     "prevMove": "ก่อนหน้า",
     "nextMove": "ถัดไป",
     "lastMove": "สุดท้าย",
-    "levelLabel": "ระดับความยาก"
+    "levelLabel": "ระดับความยาก",
+    "confirmNewGame": "เริ่มเกมใหม่?",
+    "helpSettingsTitle": "การตั้งค่า",
+    "boardTheme": "ธีมกระดาน",
+    "moveCounter": "{cur} / {total}"
   }
 };
 
@@ -6412,7 +6587,7 @@ const QuoridorClassics = (() => {
   function localized(obj, lang) {
     if (!obj) return '';
     if (typeof obj === 'string') return obj;
-    return obj[lang] || obj['zh-TW'] || obj.en || Object.values(obj)[0] || '';
+    return obj[lang] || obj.en || obj['zh-TW'] || Object.values(obj)[0] || '';
   }
 
   function list(lang = 'en', category = 'all', query = '') {
@@ -8202,23 +8377,29 @@ if (typeof module !== 'undefined' && module.exports) {
     if (banner) banner.hidden = false;
   }
 
-  function getCleanShareUrl(includeState = false) {
+  function getCleanBaseUrl() {
     try {
       if (location.protocol === 'https:' || location.protocol === 'http:') {
         const isLocal = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
-        const base = isLocal ? CANONICAL_URL : (location.origin + location.pathname);
-        const url = new URL(base);
-        if (includeState) {
-          if ((state.mode === 'online' || state.mode === 'spectator') && state.pvpRoomCode) {
-            url.searchParams.set('room', state.pvpRoomCode);
-          } else {
-            const curQ = E.toQFEN(currentBoardState());
-            const initQ = E.toQFEN(E.createInitialState());
-            if (curQ !== initQ) url.searchParams.set('qfen', curQ);
-          }
-        }
-        return url.toString();
+        return isLocal ? CANONICAL_URL : (location.origin + location.pathname);
       }
+    } catch {}
+    return CANONICAL_URL;
+  }
+
+  function getCleanShareUrl(includeState = false) {
+    try {
+      const url = new URL(getCleanBaseUrl());
+      if (includeState) {
+        if ((state.mode === 'online' || state.mode === 'spectator') && state.pvpRoomCode) {
+          url.searchParams.set('room', state.pvpRoomCode);
+        } else {
+          const curQ = E.toQFEN(currentBoardState());
+          const initQ = E.toQFEN(E.createInitialState());
+          if (curQ !== initQ) url.searchParams.set('qfen', curQ);
+        }
+      }
+      return url.toString();
     } catch {}
     return CANONICAL_URL;
   }
@@ -8458,6 +8639,7 @@ if (typeof module !== 'undefined' && module.exports) {
       btn.setAttribute('aria-label', t('close'));
     }
 
+    resetNewGameConfirm();
     updateAllUI();
   }
 
@@ -8550,6 +8732,31 @@ if (typeof module !== 'undefined' && module.exports) {
     bg.setAttribute('rx', '10');
     bg.setAttribute('fill', 'var(--board-groove)');
     svg.appendChild(bg);
+
+    // Subtle goal baseline indicators (synced with board flip)
+    const topGoalFill = state.flipped ? 'var(--pawn-b)' : 'var(--pawn-w)';
+    const botGoalFill = state.flipped ? 'var(--pawn-w)' : 'var(--pawn-b)';
+    const topGoalBar = document.createElementNS(SVG_NS, 'rect');
+    topGoalBar.setAttribute('x', String(BOARD_PAD));
+    topGoalBar.setAttribute('y', String(BOARD_PAD - 7));
+    topGoalBar.setAttribute('width', String(9 * CELL_SZ + 8 * GROOVE_SZ));
+    topGoalBar.setAttribute('height', '4');
+    topGoalBar.setAttribute('rx', '2');
+    topGoalBar.setAttribute('fill', topGoalFill);
+    topGoalBar.setAttribute('opacity', '0.78');
+    topGoalBar.setAttribute('pointer-events', 'none');
+    svg.appendChild(topGoalBar);
+
+    const botGoalBar = document.createElementNS(SVG_NS, 'rect');
+    botGoalBar.setAttribute('x', String(BOARD_PAD));
+    botGoalBar.setAttribute('y', String(BOARD_PAD + 9 * CELL_SZ + 8 * GROOVE_SZ + 3));
+    botGoalBar.setAttribute('width', String(9 * CELL_SZ + 8 * GROOVE_SZ));
+    botGoalBar.setAttribute('height', '4');
+    botGoalBar.setAttribute('rx', '2');
+    botGoalBar.setAttribute('fill', botGoalFill);
+    botGoalBar.setAttribute('opacity', '0.78');
+    botGoalBar.setAttribute('pointer-events', 'none');
+    svg.appendChild(botGoalBar);
 
     // Coordinate labels
     for (let i = 0; i < 9; i++) {
@@ -8701,43 +8908,84 @@ if (typeof module !== 'undefined' && module.exports) {
       svg.appendChild(pRect);
     }
 
-    // Interactive groove hit targets (8x8 intersections)
+    // Interactive groove hit targets: full groove segments + 8x8 intersections (zero dead zones)
     if (interactive && cur.wallsLeft[E.sideIndex(cur.turn)] > 0) {
+      const attachGrooveHit = (hit, wr, wc, forcedOrient) => {
+        hit.setAttribute('fill', 'transparent');
+        hit.setAttribute('class', 'groove-hit');
+        hit.style.cursor = 'pointer';
+        hit.addEventListener('pointerenter', ev => {
+          if (ev.pointerType === 'mouse') {
+            const o = forcedOrient || state.wallOrient;
+            state.hoverWall = { o, wr, wc };
+            renderBoard();
+          }
+        });
+        hit.addEventListener('pointerleave', ev => {
+          if (ev.pointerType === 'mouse' && state.hoverWall && state.hoverWall.wr === wr && state.hoverWall.wc === wc) {
+            state.hoverWall = null;
+            renderBoard();
+          }
+        });
+        hit.addEventListener('contextmenu', ev => {
+          ev.preventDefault();
+          toggleWallOrientation();
+          state.hoverWall = { o: state.wallOrient, wr, wc };
+          renderBoard();
+        });
+        hit.addEventListener('click', ev => {
+          ev.stopPropagation();
+          if (forcedOrient && state.wallOrient !== forcedOrient) {
+            state.wallOrient = forcedOrient;
+            updateControlsUI();
+          }
+          handleGrooveClick(wr, wc, ev);
+        });
+        svg.appendChild(hit);
+      };
+
+      // Horizontal groove segments between vertically adjacent cells
+      for (let vwr = 0; vwr < 8; vwr++) {
+        for (let vc = 0; vc < 9; vc++) {
+          const vwc = vc <= 7 ? vc : 7;
+          const wr = state.flipped ? 7 - vwr : vwr;
+          const wc = state.flipped ? 7 - vwc : vwc;
+          const hit = document.createElementNS(SVG_NS, 'rect');
+          hit.setAttribute('x', String(BOARD_PAD + vc * STEP + 6));
+          hit.setAttribute('y', String(BOARD_PAD + vwr * STEP + CELL_SZ - 5));
+          hit.setAttribute('width', String(CELL_SZ - 12));
+          hit.setAttribute('height', String(GROOVE_SZ + 10));
+          attachGrooveHit(hit, wr, wc, 'h');
+        }
+      }
+
+      // Vertical groove segments between horizontally adjacent cells
+      for (let vr = 0; vr < 9; vr++) {
+        for (let vwc = 0; vwc < 8; vwc++) {
+          const vwr = vr <= 7 ? vr : 7;
+          const wr = state.flipped ? 7 - vwr : vwr;
+          const wc = state.flipped ? 7 - vwc : vwc;
+          const hit = document.createElementNS(SVG_NS, 'rect');
+          hit.setAttribute('x', String(BOARD_PAD + vwc * STEP + CELL_SZ - 5));
+          hit.setAttribute('y', String(BOARD_PAD + vr * STEP + 6));
+          hit.setAttribute('width', String(GROOVE_SZ + 10));
+          hit.setAttribute('height', String(CELL_SZ - 12));
+          attachGrooveHit(hit, wr, wc, 'v');
+        }
+      }
+
+      // 8x8 intersections on top (use current wallOrient)
       for (let wr = 0; wr < 8; wr++) {
         for (let wc = 0; wc < 8; wc++) {
           const { vwr, vwc } = visualWallRC(wr, wc);
           const cx = BOARD_PAD + vwc * STEP + CELL_SZ + GROOVE_SZ / 2;
           const cy = BOARD_PAD + vwr * STEP + CELL_SZ + GROOVE_SZ / 2;
           const hit = document.createElementNS(SVG_NS, 'rect');
-          hit.setAttribute('x', String(cx - 11));
-          hit.setAttribute('y', String(cy - 11));
-          hit.setAttribute('width', '22');
-          hit.setAttribute('height', '22');
-          hit.setAttribute('fill', 'transparent');
-          hit.style.cursor = 'pointer';
-          hit.addEventListener('pointerenter', ev => {
-            if (ev.pointerType === 'mouse') {
-              state.hoverWall = { o: state.wallOrient, wr, wc };
-              renderBoard();
-            }
-          });
-          hit.addEventListener('pointerleave', ev => {
-            if (ev.pointerType === 'mouse' && state.hoverWall && state.hoverWall.wr === wr && state.hoverWall.wc === wc) {
-              state.hoverWall = null;
-              renderBoard();
-            }
-          });
-          hit.addEventListener('contextmenu', ev => {
-            ev.preventDefault();
-            toggleWallOrientation();
-            state.hoverWall = { o: state.wallOrient, wr, wc };
-            renderBoard();
-          });
-          hit.addEventListener('click', ev => {
-            ev.stopPropagation();
-            handleGrooveClick(wr, wc, ev);
-          });
-          svg.appendChild(hit);
+          hit.setAttribute('x', String(cx - 12));
+          hit.setAttribute('y', String(cy - 12));
+          hit.setAttribute('width', '24');
+          hit.setAttribute('height', '24');
+          attachGrooveHit(hit, wr, wc, null);
         }
       }
     }
@@ -8797,10 +9045,12 @@ if (typeof module !== 'undefined' && module.exports) {
     renderWallRack($('topWallRack'), cur.wallsLeft[E.sideIndex(topSide)]);
     renderWallRack($('bottomWallRack'), cur.wallsLeft[E.sideIndex(botSide)]);
 
-    // Pending wall confirmation bar (for touchscreens)
+    // Pending wall confirmation bar (floating overlay, zero layout shift)
     const pBar = $('pendingWallBar');
     if (pBar) {
       if (state.pendingWall && interactive) {
+        const { vwr } = visualWallRC(state.pendingWall.wr, state.pendingWall.wc);
+        pBar.classList.toggle('at-top', vwr >= 5);
         pBar.hidden = false;
         $('pendingWallLabel').textContent = E.wallToStr(state.pendingWall.o, state.pendingWall.wr, state.pendingWall.wc);
       } else {
@@ -8899,6 +9149,7 @@ if (typeof module !== 'undefined' && module.exports) {
     state.pendingWall = null;
     state.hoverWall = null;
     state.evalResult = null;
+    resetNewGameConfirm();
 
     if (state.mode === 'online' && state.pvpSession && !fromRemote) {
       const mStr = E.moveToStr(move);
@@ -9069,7 +9320,7 @@ if (typeof module !== 'undefined' && module.exports) {
       status = cur.turn === E.W ? t('turnW') : t('turnB');
     }
     $('statusText').textContent = status;
-    $('statusMeta').textContent = `#${state.viewPly}/${state.states.length - 1}`;
+    $('statusMeta').textContent = t('moveCounter', { cur: state.viewPly, total: state.states.length - 1 });
 
     // Resume AI button when viewing history or after swap in AI mode
     const resumeBtn = $('resumeAiBtn');
@@ -9111,9 +9362,17 @@ if (typeof module !== 'undefined' && module.exports) {
     $('swapBtn').disabled = isOnline || isSpec || state.aiBusy;
 
     const evalBtn = $('evalBtn');
+    const evalAllowed = canUseEvalNow();
+    if (!evalAllowed && state.evalOn) {
+      state.evalOn = false;
+      state.evalResult = null;
+    }
     evalBtn.setAttribute('aria-pressed', state.evalOn ? 'true' : 'false');
-    evalBtn.disabled = isSpec || (isOnline && !P.canUseAssist(state.pvpRules, state.pvpMySide));
+    evalBtn.disabled = !evalAllowed;
 
+    const cur = currentBoardState();
+    const noWallsLeft = cur.wallsLeft[E.sideIndex(cur.turn)] <= 0;
+    $('wallOrientBtn').disabled = isSpec || state.aiBusy || noWallsLeft || Boolean(cur.winner || state.resignedSide);
     $('wallOrientLabel').textContent = state.wallOrient === 'h' ? t('wallHoriz') : t('wallVert');
     if ($('wallOrientIcon')) $('wallOrientIcon').textContent = state.wallOrient === 'h' ? '▬' : '▮';
 
@@ -9138,7 +9397,21 @@ if (typeof module !== 'undefined' && module.exports) {
     renderMoveLog();
   }
 
+  let newGameConfirmTimer = null;
+  function resetNewGameConfirm() {
+    if (newGameConfirmTimer) {
+      clearTimeout(newGameConfirmTimer);
+      newGameConfirmTimer = null;
+    }
+    const btn = $('newGameBtn');
+    if (!btn) return;
+    delete btn.dataset.confirming;
+    const lbl = btn.querySelector('.btn-label');
+    if (lbl) lbl.textContent = t('newGame');
+  }
+
   function startNewGame(customStart = null, keepMode = true) {
+    resetNewGameConfirm();
     stopStudyAuto();
     if (!keepMode) state.mode = 'ai';
     state.startState = customStart ? E.cloneState(customStart) : E.createInitialState();
@@ -9149,6 +9422,7 @@ if (typeof module !== 'undefined' && module.exports) {
     state.pendingWall = null;
     state.hoverWall = null;
     state.evalResult = null;
+    resetNewGameConfirm();
     savePreferences();
     updateAllUI();
     if (state.mode === 'ai' && !state.startState.winner && state.startState.turn !== state.humanSide) {
@@ -9403,7 +9677,7 @@ if (typeof module !== 'undefined' && module.exports) {
     state.flipped = false;
     state.mode = 'online';
 
-    const roomUrl = new URL(location.href);
+    const roomUrl = new URL(getCleanBaseUrl());
     roomUrl.search = '';
     roomUrl.searchParams.set('room', code);
     $('pvpWaitingStatus').textContent = t('pvpWaiting', { code });
@@ -9565,6 +9839,7 @@ if (typeof module !== 'undefined' && module.exports) {
     });
 
     $('evalBtn').addEventListener('click', () => {
+      if (!canUseEvalNow()) return;
       state.evalOn = !state.evalOn;
       if (state.evalOn) runEvaluation();
       else {
@@ -9587,7 +9862,20 @@ if (typeof module !== 'undefined' && module.exports) {
       renderBoard();
     });
 
-    $('newGameBtn').addEventListener('click', () => startNewGame(null, true));
+    $('newGameBtn').addEventListener('click', () => {
+      const cur = currentBoardState();
+      const inProgress = state.history.length > 0 && !cur.winner && !state.resignedSide;
+      const btn = $('newGameBtn');
+      if (inProgress && btn.dataset.confirming !== 'true') {
+        btn.dataset.confirming = 'true';
+        const lbl = btn.querySelector('.btn-label');
+        if (lbl) lbl.textContent = t('confirmNewGame');
+        if (newGameConfirmTimer) clearTimeout(newGameConfirmTimer);
+        newGameConfirmTimer = setTimeout(resetNewGameConfirm, 3000);
+        return;
+      }
+      startNewGame(null, true);
+    });
     $('modeMenuBtn').addEventListener('click', () => $('modeDialog').showModal());
     $('themeBtn').addEventListener('click', () => {
       state.theme = state.theme === 'wood' ? 'green' : 'wood';
@@ -9650,7 +9938,6 @@ if (typeof module !== 'undefined' && module.exports) {
       $('studyDialog').showModal();
     };
     $('modeStudyBtn').addEventListener('click', openStudy);
-    $('openStudyBtn').addEventListener('click', openStudy);
 
     const openSetup = () => {
       if ($('modeDialog').open) $('modeDialog').close();
@@ -9662,13 +9949,11 @@ if (typeof module !== 'undefined' && module.exports) {
       $('setupDialog').showModal();
     };
     $('modeSetupBtn').addEventListener('click', openSetup);
-    $('openSetupBtn').addEventListener('click', openSetup);
 
     $('modeIoBtn').addEventListener('click', () => {
       $('modeDialog').close();
       openIoDialog();
     });
-    $('openIoBtn').addEventListener('click', openIoDialog);
 
     // Study controls
     $('studySearchInput').addEventListener('input', populateStudyList);
@@ -9723,7 +10008,7 @@ if (typeof module !== 'undefined' && module.exports) {
     });
     $('setupCopyLinkBtn').addEventListener('click', ev => {
       const s = readSetupStateFromInputs();
-      const url = new URL(location.href);
+      const url = new URL(getCleanBaseUrl());
       url.search = '';
       url.searchParams.set('qfen', E.toQFEN(s));
       copyText(url.toString(), ev.target);
@@ -9795,7 +10080,7 @@ if (typeof module !== 'undefined' && module.exports) {
     $('pvpCreateBtn').addEventListener('click', startPvpHost);
     $('pvpJoinBtn').addEventListener('click', () => startPvpJoin($('pvpCodeInput').value));
     $('pvpCopyRoomLinkBtn').addEventListener('click', ev => {
-      const url = new URL(location.href);
+      const url = new URL(getCleanBaseUrl());
       url.search = '';
       url.searchParams.set('room', state.pvpRoomCode);
       copyText(url.toString(), ev.target);

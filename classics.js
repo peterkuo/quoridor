@@ -152,7 +152,7 @@ const QuoridorClassics = (() => {
   function localized(obj, lang) {
     if (!obj) return '';
     if (typeof obj === 'string') return obj;
-    return obj[lang] || obj['zh-TW'] || obj.en || Object.values(obj)[0] || '';
+    return obj[lang] || obj.en || obj['zh-TW'] || Object.values(obj)[0] || '';
   }
 
   function list(lang = 'en', category = 'all', query = '') {

@@ -62,7 +62,6 @@
         <select id="levelSelect" aria-label="Difficulty"></select>
         <span id="pvpRoomBadge" class="pvp-badge" hidden></span>
         <button id="pvpRulesBtn" type="button" class="mini-pill" hidden data-text="pvpRulesBtn">Rules</button>
-        <select id="language" aria-label="Language"></select>
         <button id="quickShareBtn" type="button" aria-label="Share" title="Share">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5l7 7-7 7"/><path d="M21 12H10a7 7 0 0 0-7 7v1"/></svg>
         </button>
@@ -120,18 +119,6 @@
 
         <div id="pvpOppAssistBar" class="pvp-opp-assist" hidden></div>
 
-        <div id="evalPanel" class="eval-panel" hidden>
-          <div class="eval-head">
-            <strong id="evalHeadline"></strong>
-            <span id="evalSub" dir="ltr"></span>
-          </div>
-          <div class="eval-bar-track" aria-hidden="true">
-            <div id="evalBarFill" class="eval-bar-fill"></div>
-            <span class="eval-mid-tick"></span>
-          </div>
-          <div class="eval-detail" id="evalDetail"></div>
-        </div>
-
         <div id="studyControls" class="study-controls" hidden>
           <div class="study-header">
             <strong id="studyTitle"></strong>
@@ -172,28 +159,20 @@
               <span class="btn-icon" aria-hidden="true">◎</span>
               <span class="btn-label" data-text="evaluate">Evaluate</span>
             </button>
-            <select id="evalStrengthSelect" aria-label="Evaluation strength">
-              <option value="fast" data-text="evalFast">Fast</option>
-              <option value="deep" selected data-text="evalDeep">Deep</option>
-            </select>
             <button id="wallOrientBtn" type="button" title="Toggle wall orientation (R)">
               <span id="wallOrientIcon" class="btn-icon wall-orient-icon" aria-hidden="true">▬</span>
-              <span id="wallOrientLabel" class="btn-label" data-text="wallHoriz">Horiz wall</span>
+              <span id="wallOrientLabel" class="btn-label" data-text="wallHoriz">Horizontal</span>
             </button>
           </div>
 
           <div class="mode-slot">
-            <button id="newGameBtn" type="button" class="primary-outline">
-              <span class="btn-icon" aria-hidden="true">↺</span>
-              <span class="btn-label" data-text="newGame">New game</span>
-            </button>
             <button id="modeMenuBtn" type="button">
               <span class="btn-icon" aria-hidden="true">☰</span>
               <span class="btn-label" data-text="modes">Modes</span>
             </button>
-            <button id="themeBtn" type="button" title="Board theme">
-              <span class="btn-icon" aria-hidden="true">◐</span>
-              <span id="themeLabel" class="btn-label" data-text="themeWood">Wood</span>
+            <button id="newGameBtn" type="button">
+              <span class="btn-icon" aria-hidden="true">↺</span>
+              <span class="btn-label" data-text="newGame">New game</span>
             </button>
           </div>
 
@@ -203,14 +182,27 @@
           </div>
         </nav>
 
+        <div id="evalPanel" class="eval-panel" hidden>
+          <div class="eval-head">
+            <div class="eval-head-text">
+              <strong id="evalHeadline"></strong>
+              <span id="evalSub" dir="ltr"></span>
+            </div>
+            <select id="evalStrengthSelect" class="eval-strength-select" aria-label="Evaluation strength">
+              <option value="fast" data-text="evalFast">Fast</option>
+              <option value="deep" selected data-text="evalDeep">Deep</option>
+            </select>
+          </div>
+          <div class="eval-bar-track" aria-hidden="true">
+            <div id="evalBarFill" class="eval-bar-fill"></div>
+            <span class="eval-mid-tick"></span>
+          </div>
+          <div class="eval-detail" id="evalDetail"></div>
+        </div>
+
         <div class="move-log-wrap">
           <div class="move-log-head">
             <span data-text="moveHistory">Move history</span>
-            <div class="move-log-tools">
-              <button id="openIoBtn" type="button" class="mini-pill" data-text="saveLoadShort">Save / Load</button>
-              <button id="openStudyBtn" type="button" class="mini-pill" data-text="studyShort">Studies</button>
-              <button id="openSetupBtn" type="button" class="mini-pill" data-text="setupShort">Setup</button>
-            </div>
           </div>
           <div id="moveLog" class="move-log" dir="ltr" aria-label="Move history"></div>
         </div>
@@ -420,6 +412,20 @@
       <button type="button" class="icon-close" data-close-dialog aria-label="Close">×</button>
     </div>
     <div class="dialog-body help-body">
+      <section class="help-prefs">
+        <h3 data-text="helpSettingsTitle">Preferences</h3>
+        <div class="pref-row">
+          <label for="language" data-text="language">Language</label>
+          <select id="language" aria-label="Language"></select>
+        </div>
+        <div class="pref-row">
+          <span class="pref-label" data-text="boardTheme">Board theme</span>
+          <button id="themeBtn" type="button" class="small-btn" title="Board theme">
+            <span class="btn-icon" aria-hidden="true">◐</span>
+            <span id="themeLabel" class="btn-label" data-text="themeWood">Wood</span>
+          </button>
+        </div>
+      </section>
       <section>
         <h3 data-text="helpRulesTitle">How to Play Quoridor</h3>
         <p data-text="helpRulesBody">Be the first pawn to reach any square on the opposite baseline. On your turn, either move your pawn one square (jumping straight over an adjacent opponent, or diagonally if a wall or edge blocks behind them) or place one of your 10 two-square walls. Walls may never completely block either player from reaching their goal.</p>

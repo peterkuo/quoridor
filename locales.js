@@ -22,8 +22,8 @@ const messages = {
     "evaluate": "Evaluate",
     "evalFast": "Fast",
     "evalDeep": "Deep",
-    "wallHoriz": "Horiz wall",
-    "wallVert": "Vert wall",
+    "wallHoriz": "Horizontal",
+    "wallVert": "Vertical",
     "newGame": "New game",
     "modes": "Modes",
     "themeWood": "Wood",
@@ -176,7 +176,11 @@ const messages = {
     "prevMove": "Previous",
     "nextMove": "Next",
     "lastMove": "Last",
-    "levelLabel": "Difficulty"
+    "levelLabel": "Difficulty",
+    "confirmNewGame": "Confirm new?",
+    "helpSettingsTitle": "Preferences",
+    "boardTheme": "Board theme",
+    "moveCounter": "{cur} / {total}"
   },
   "zh-TW": {
     "appTitle": "步步為營",
@@ -353,7 +357,11 @@ const messages = {
     "prevMove": "上一步",
     "nextMove": "下一步",
     "lastMove": "終局",
-    "levelLabel": "難度"
+    "levelLabel": "難度",
+    "confirmNewGame": "確定開新局？",
+    "helpSettingsTitle": "偏好設定",
+    "boardTheme": "棋盤主題",
+    "moveCounter": "第 {cur} / {total} 手"
   },
   "zh-CN": {
     "appTitle": "步步为营",
@@ -530,7 +538,11 @@ const messages = {
     "prevMove": "上一步",
     "nextMove": "下一步",
     "lastMove": "终局",
-    "levelLabel": "难度"
+    "levelLabel": "难度",
+    "confirmNewGame": "确定开新局？",
+    "helpSettingsTitle": "偏好设置",
+    "boardTheme": "棋盘主题",
+    "moveCounter": "第 {cur} / {total} 手"
   },
   "ja": {
     "appTitle": "コリドール",
@@ -707,7 +719,11 @@ const messages = {
     "prevMove": "前へ",
     "nextMove": "次へ",
     "lastMove": "最後",
-    "levelLabel": "難易度"
+    "levelLabel": "難易度",
+    "confirmNewGame": "新規開始？",
+    "helpSettingsTitle": "環境設定",
+    "boardTheme": "盤面テーマ",
+    "moveCounter": "{cur} / {total} 手"
   },
   "ko": {
     "appTitle": "쿼리도",
@@ -884,7 +900,11 @@ const messages = {
     "prevMove": "이전",
     "nextMove": "다음",
     "lastMove": "끝",
-    "levelLabel": "난이도"
+    "levelLabel": "난이도",
+    "confirmNewGame": "새 게임 확인?",
+    "helpSettingsTitle": "환경설정",
+    "boardTheme": "보드 테마",
+    "moveCounter": "{cur} / {total}수"
   },
   "es": {
     "appTitle": "Quoridor",
@@ -1061,7 +1081,11 @@ const messages = {
     "prevMove": "Anterior",
     "nextMove": "Siguiente",
     "lastMove": "Final",
-    "levelLabel": "Dificultad"
+    "levelLabel": "Dificultad",
+    "confirmNewGame": "¿Nueva partida?",
+    "helpSettingsTitle": "Preferencias",
+    "boardTheme": "Tema del tablero",
+    "moveCounter": "{cur} / {total}"
   },
   "pt": {
     "appTitle": "Quoridor",
@@ -1238,7 +1262,11 @@ const messages = {
     "prevMove": "Anterior",
     "nextMove": "Próximo",
     "lastMove": "Final",
-    "levelLabel": "Dificuldade"
+    "levelLabel": "Dificuldade",
+    "confirmNewGame": "Confirmar novo?",
+    "helpSettingsTitle": "Preferências",
+    "boardTheme": "Tema do tabuleiro",
+    "moveCounter": "{cur} / {total}"
   },
   "fr": {
     "appTitle": "Quoridor",
@@ -1415,7 +1443,11 @@ const messages = {
     "prevMove": "Précédent",
     "nextMove": "Suivant",
     "lastMove": "Fin",
-    "levelLabel": "Difficulté"
+    "levelLabel": "Difficulté",
+    "confirmNewGame": "Confirmer ?",
+    "helpSettingsTitle": "Préférences",
+    "boardTheme": "Thème du plateau",
+    "moveCounter": "{cur} / {total}"
   },
   "de": {
     "appTitle": "Quoridor",
@@ -1592,7 +1624,11 @@ const messages = {
     "prevMove": "Zurück",
     "nextMove": "Weiter",
     "lastMove": "Ende",
-    "levelLabel": "Schwierigkeit"
+    "levelLabel": "Schwierigkeit",
+    "confirmNewGame": "Neu starten?",
+    "helpSettingsTitle": "Einstellungen",
+    "boardTheme": "Brett-Design",
+    "moveCounter": "{cur} / {total}"
   },
   "it": {
     "appTitle": "Quoridor",
@@ -1769,7 +1805,11 @@ const messages = {
     "prevMove": "Precedente",
     "nextMove": "Successivo",
     "lastMove": "Fine",
-    "levelLabel": "Difficoltà"
+    "levelLabel": "Difficoltà",
+    "confirmNewGame": "Nuova partita?",
+    "helpSettingsTitle": "Preferenze",
+    "boardTheme": "Tema scacchiera",
+    "moveCounter": "{cur} / {total}"
   },
   "ru": {
     "appTitle": "Коридор",
@@ -1946,7 +1986,11 @@ const messages = {
     "prevMove": "Назад",
     "nextMove": "Вперёд",
     "lastMove": "Конец",
-    "levelLabel": "Сложность"
+    "levelLabel": "Сложность",
+    "confirmNewGame": "Начать заново?",
+    "helpSettingsTitle": "Настройки",
+    "boardTheme": "Тема доски",
+    "moveCounter": "{cur} / {total}"
   },
   "tr": {
     "appTitle": "Quoridor",
@@ -2123,7 +2167,11 @@ const messages = {
     "prevMove": "Önceki",
     "nextMove": "Sonraki",
     "lastMove": "Son",
-    "levelLabel": "Zorluk"
+    "levelLabel": "Zorluk",
+    "confirmNewGame": "Yeni oyun?",
+    "helpSettingsTitle": "Tercihler",
+    "boardTheme": "Tahta teması",
+    "moveCounter": "{cur} / {total}"
   },
   "ar": {
     "appTitle": "كوريدور",
@@ -2300,7 +2348,11 @@ const messages = {
     "prevMove": "السابق",
     "nextMove": "التالي",
     "lastMove": "الأخير",
-    "levelLabel": "الصعوبة"
+    "levelLabel": "الصعوبة",
+    "confirmNewGame": "تأكيد لعبة جديدة؟",
+    "helpSettingsTitle": "التفضيلات",
+    "boardTheme": "مظهر اللوحة",
+    "moveCounter": "{cur} / {total}"
   },
   "hi": {
     "appTitle": "क्वोरिडोर",
@@ -2477,7 +2529,11 @@ const messages = {
     "prevMove": "पिछला",
     "nextMove": "अगला",
     "lastMove": "अंतिम",
-    "levelLabel": "कठिनाई"
+    "levelLabel": "कठिनाई",
+    "confirmNewGame": "नया खेल शुरू करें?",
+    "helpSettingsTitle": "प्राथमिकताएँ",
+    "boardTheme": "बोर्ड थीम",
+    "moveCounter": "{cur} / {total}"
   },
   "bn": {
     "appTitle": "কোরিডোর",
@@ -2654,7 +2710,11 @@ const messages = {
     "prevMove": "পূর্ববর্তী",
     "nextMove": "পরবর্তী",
     "lastMove": "শেষ",
-    "levelLabel": "কঠিনতা"
+    "levelLabel": "কঠিনতা",
+    "confirmNewGame": "নতুন খেলা?",
+    "helpSettingsTitle": "পছন্দসমূহ",
+    "boardTheme": "বোর্ড থিম",
+    "moveCounter": "{cur} / {total}"
   },
   "id": {
     "appTitle": "Quoridor",
@@ -2831,7 +2891,11 @@ const messages = {
     "prevMove": "Sebelumnya",
     "nextMove": "Berikutnya",
     "lastMove": "Akhir",
-    "levelLabel": "Kesulitan"
+    "levelLabel": "Kesulitan",
+    "confirmNewGame": "Mulai baru?",
+    "helpSettingsTitle": "Preferensi",
+    "boardTheme": "Tema papan",
+    "moveCounter": "{cur} / {total}"
   },
   "vi": {
     "appTitle": "Quoridor",
@@ -3008,7 +3072,11 @@ const messages = {
     "prevMove": "Trước",
     "nextMove": "Sau",
     "lastMove": "Cuối",
-    "levelLabel": "Độ khó"
+    "levelLabel": "Độ khó",
+    "confirmNewGame": "Bắt đầu ván mới?",
+    "helpSettingsTitle": "Tùy chọn",
+    "boardTheme": "Giao diện bàn cờ",
+    "moveCounter": "{cur} / {total}"
   },
   "th": {
     "appTitle": "ควอริดอร์",
@@ -3185,7 +3253,11 @@ const messages = {
     "prevMove": "ก่อนหน้า",
     "nextMove": "ถัดไป",
     "lastMove": "สุดท้าย",
-    "levelLabel": "ระดับความยาก"
+    "levelLabel": "ระดับความยาก",
+    "confirmNewGame": "เริ่มเกมใหม่?",
+    "helpSettingsTitle": "การตั้งค่า",
+    "boardTheme": "ธีมกระดาน",
+    "moveCounter": "{cur} / {total}"
   }
 };
 

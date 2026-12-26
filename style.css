@@ -270,16 +270,27 @@ main {
 }
 
 .pending-wall-bar {
-  margin-top: 8px;
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  z-index: 20;
   padding: 8px 10px;
-  border-radius: 8px;
-  background: var(--surface);
-  border: 1px solid var(--accent);
+  border-radius: 10px;
+  background: rgba(251, 249, 243, 0.96);
+  border: 1.5px solid var(--accent);
+  box-shadow: 0 8px 24px rgba(24, 24, 20, 0.24);
+  backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
   flex-wrap: wrap;
+}
+
+.pending-wall-bar.at-top {
+  top: 10px;
+  bottom: auto;
 }
 
 .pending-wall-bar[hidden] {
@@ -373,17 +384,43 @@ main {
 .eval-head {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   gap: 8px;
   font-size: 0.9rem;
   margin-bottom: 6px;
 }
 
+.eval-head-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.eval-head-text span {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.eval-strength-select {
+  min-height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0 8px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
 .eval-bar-track {
   position: relative;
-  height: 10px;
+  height: 11px;
   border-radius: 999px;
-  background: #263238;
+  background: var(--pawn-b);
+  border: 1px solid var(--line);
   overflow: hidden;
   margin-bottom: 6px;
 }
@@ -391,7 +428,7 @@ main {
 .eval-bar-fill {
   height: 100%;
   width: 50%;
-  background: #c0392b;
+  background: var(--pawn-w);
   transition: width 0.25s ease;
 }
 
@@ -402,7 +439,8 @@ main {
   left: 50%;
   width: 2px;
   margin-left: -1px;
-  background: rgba(255, 255, 255, 0.72);
+  background: rgba(128, 128, 128, 0.85);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.28);
   pointer-events: none;
 }
 
@@ -463,17 +501,24 @@ main {
   gap: 8px;
 }
 
-.move-slot,
-.eval-slot,
-.mode-slot,
-.pvp-action-slot {
+.move-slot {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
 }
 
+.eval-slot,
+.mode-slot,
 .pvp-action-slot {
+  display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+#newGameBtn[data-confirming="true"] {
+  border-color: var(--danger);
+  color: var(--danger);
+  background: #fdf2f1;
 }
 
 .pvp-action-slot[hidden] {
@@ -928,6 +973,41 @@ main {
 }
 
 /* Help dialog & update controls */
+.help-prefs {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.pref-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.pref-row label,
+.pref-label {
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.pref-row select {
+  min-height: var(--tap-min);
+  min-width: 148px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.pref-row .small-btn {
+  gap: 6px;
+}
+
 .help-body h3 {
   margin: 0 0 4px;
   font-size: 0.96rem;
@@ -1028,7 +1108,8 @@ main {
 
 /* Responsive mobile layout (390x844 zero horizontal overflow) */
 @media (pointer: coarse) {
-  .mini-pill {
+  .mini-pill,
+  .eval-strength-select {
     min-height: var(--tap-min);
   }
 }
@@ -1041,21 +1122,31 @@ main {
 
   .topbar {
     gap: 6px;
+    flex-wrap: nowrap;
+  }
+
+  .title-group {
+    flex-wrap: nowrap;
+    gap: 6px;
+    overflow: hidden;
+  }
+
+  #appTitle {
+    font-size: 1.08rem;
+    white-space: nowrap;
   }
 
   .top-controls {
-    width: 100%;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
     justify-content: flex-end;
   }
 
-  #language {
-    min-width: 6.5rem;
-    flex: 0 1 auto;
-  }
-
   #levelSelect {
-    min-width: 5.5rem;
-    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 118px;
+    padding: 0 6px;
+    font-size: 0.8rem;
   }
 
   .mode-grid {
@@ -1069,6 +1160,12 @@ main {
 
   .move-log {
     max-height: 145px;
+  }
+}
+
+@media (max-width: 520px) {
+  .version-line {
+    display: none;
   }
 }
 
