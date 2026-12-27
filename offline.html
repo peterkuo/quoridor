@@ -39,6 +39,10 @@
   --shadow: 0 2px 10px rgba(44, 42, 38, 0.08);
 }
 
+[hidden] {
+  display: none !important;
+}
+
 :focus-visible {
   outline: 2.5px solid var(--accent);
   outline-offset: 2px;
@@ -1022,6 +1026,138 @@ main {
   gap: 6px;
 }
 
+.pref-row-stack {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.bg-theme-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bg-swatches {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bg-swatch {
+  min-width: 34px;
+  width: 34px;
+  min-height: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16);
+  cursor: pointer;
+}
+
+.bg-swatch[aria-checked="true"] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent), inset 0 0 0 2px rgba(255, 255, 255, 0.7);
+}
+
+.bg-custom-label {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+#bgColorPicker {
+  width: 40px;
+  height: 34px;
+  padding: 2px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.eval-basis-note {
+  margin: 6px 0 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+/* Thin zero-shift Evaluation Bar overlaid inside board-wrap */
+.board-eval-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: rgba(38, 50, 56, 0.35);
+  border-radius: 10px 10px 0 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.board-eval-bar-fill {
+  height: 100%;
+  width: 50%;
+  background: var(--pawn-w);
+  transition: width 0.25s ease, height 0.25s ease;
+}
+
+@media (min-width: 821px) {
+  .board-eval-bar {
+    top: 4px;
+    bottom: 4px;
+    left: -12px;
+    right: auto;
+    width: 8px;
+    height: auto;
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+  .board-eval-bar-fill {
+    width: 100%;
+    height: 50%;
+  }
+}
+
+/* R163 Dark mode high-contrast chrome sync */
+body[data-bg-dark="1"] #boardSvg {
+  filter: brightness(0.93);
+}
+
+body[data-bg-dark="1"] .app-dialog {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+body[data-bg-dark="1"] .app-toast {
+  background: var(--surface-alt);
+  color: var(--ink);
+  border-color: var(--accent);
+}
+
+body[data-bg-dark="1"] .danger-btn {
+  background: #c9564e;
+  color: #fff;
+}
+
+body[data-bg-dark="1"] .pvp-badge {
+  background: #23382d;
+  color: #a8dfc0;
+}
+
+body[data-bg-dark="1"] .move-chip.active {
+  color: var(--accent-ink);
+}
+
 .help-body h3 {
   margin: 0 0 4px;
   font-size: 0.96rem;
@@ -1223,6 +1359,7 @@ main {
         </div>
 
         <div id="boardWrap" class="board-wrap" dir="ltr">
+          <div id="evalBar" class="board-eval-bar" hidden aria-hidden="true"><div id="evalBarThinFill" class="board-eval-bar-fill"></div></div>
           <svg id="boardSvg" viewBox="0 0 480 480" role="application" aria-label="Quoridor 9x9 board"></svg>
           <div id="pendingWallBar" class="pending-wall-bar" hidden>
             <span id="pendingWallLabel" class="pending-wall-label"></span>
@@ -1362,6 +1499,84 @@ main {
   </div>
 
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
+
+  <!-- Help Dialog (first dialog for consistent modal/update lookup) -->
+  <dialog id="helpDialog" class="app-dialog" aria-labelledby="guide">
+    <div class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button type="button" class="icon-close" data-close-dialog aria-label="Close">×</button>
+    </div>
+    <div class="dialog-body help-body">
+      <section class="help-prefs">
+        <h3 data-text="helpSettingsTitle">Preferences</h3>
+        <div class="pref-row">
+          <label for="language" data-text="language">Language</label>
+          <select id="language" aria-label="Language"></select>
+        </div>
+        <div class="pref-row">
+          <span class="pref-label" data-text="boardTheme">Board theme</span>
+          <button id="themeBtn" type="button" class="small-btn" title="Board theme">
+            <span class="btn-icon" aria-hidden="true">◐</span>
+            <span id="themeLabel" class="btn-label" data-text="themeWood">Wood</span>
+          </button>
+        </div>
+        <div class="pref-row pref-row-stack">
+          <span class="pref-label" data-text="bgThemeLabel">Page background</span>
+          <div class="bg-theme-controls">
+            <div id="bgThemeSwatches" class="bg-swatches" role="radiogroup" aria-label="Page background">
+              <button type="button" class="bg-swatch" data-bg-theme="warm" style="background:#f4f1e8" aria-label="Warm ivory"></button>
+              <button type="button" class="bg-swatch" data-bg-theme="parchment" style="background:#dfd9cb" aria-label="Parchment"></button>
+              <button type="button" class="bg-swatch" data-bg-theme="sage" style="background:#d3dfd4" aria-label="Sage green"></button>
+              <button type="button" class="bg-swatch" data-bg-theme="slate" style="background:#d4dce3" aria-label="Mist blue"></button>
+              <button type="button" class="bg-swatch" data-bg-theme="walnut" style="background:#231f1b" aria-label="Study dark wood"></button>
+              <button type="button" class="bg-swatch" data-bg-theme="charcoal" style="background:#161918" aria-label="Midnight charcoal"></button>
+            </div>
+            <label class="bg-custom-label">
+              <input id="bgColorPicker" type="color" value="#f4f1e8" aria-label="Custom color">
+            </label>
+          </div>
+        </div>
+        <p class="eval-basis-note" data-text="evalBasisNote"></p>
+      </section>
+      <section>
+        <h3 data-text="helpRulesTitle">How to Play Quoridor</h3>
+        <p data-text="helpRulesBody">Be the first pawn to reach any square on the opposite baseline. On your turn, either move your pawn one square (jumping straight over an adjacent opponent, or diagonally if a wall or edge blocks behind them) or place one of your 10 two-square walls. Walls may never completely block either player from reaching their goal.</p>
+      </section>
+      <section>
+        <h3 data-text="helpControlsTitle">Controls &amp; Evaluation</h3>
+        <p data-text="helpControlsBody">Click a highlighted square to move. Hover any groove to preview a wall (press R or right-click to rotate). On touchscreens, tap a groove to preview, then tap again or press Place wall to confirm. In Solo vs AI, Evaluate reflects expected win probability against your chosen AI level while still highlighting best moves and exact step counts when walls run out.</p>
+      </section>
+      <section>
+        <h3 data-text="helpInstallTitle">Offline &amp; Updates</h3>
+    <p data-text="fixedVersion"></p>
+      </section>
+      <footer class="help-footer">
+        <p data-text="author"></p>
+        <p><details dir="ltr" lang="en"><summary>MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details></p>
+        <p><a href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">TaiOne Web Apps</a></p>
+      </footer>
+    </div>
+  </dialog>
 
   <!-- Modes Dialog -->
   <dialog id="modeDialog" class="app-dialog">
@@ -1548,73 +1763,24 @@ main {
     </div>
   </dialog>
 
-  <!-- Help Dialog -->
-  <dialog id="helpDialog" class="app-dialog" aria-labelledby="guide">
-    <div class="dialog-head">
-      <h2 id="guide" data-text="help">Help</h2>
-      <button type="button" class="icon-close" data-close-dialog aria-label="Close">×</button>
-    </div>
-    <div class="dialog-body help-body">
-      <section class="help-prefs">
-        <h3 data-text="helpSettingsTitle">Preferences</h3>
-        <div class="pref-row">
-          <label for="language" data-text="language">Language</label>
-          <select id="language" aria-label="Language"></select>
-        </div>
-        <div class="pref-row">
-          <span class="pref-label" data-text="boardTheme">Board theme</span>
-          <button id="themeBtn" type="button" class="small-btn" title="Board theme">
-            <span class="btn-icon" aria-hidden="true">◐</span>
-            <span id="themeLabel" class="btn-label" data-text="themeWood">Wood</span>
-          </button>
-        </div>
-      </section>
-      <section>
-        <h3 data-text="helpRulesTitle">How to Play Quoridor</h3>
-        <p data-text="helpRulesBody">Be the first pawn to reach any square on the opposite baseline. On your turn, either move your pawn one square (jumping straight over an adjacent opponent, or diagonally if a wall or edge blocks behind them) or place one of your 10 two-square walls. Walls may never completely block either player from reaching their goal.</p>
-      </section>
-      <section>
-        <h3 data-text="helpControlsTitle">Controls &amp; Evaluation</h3>
-        <p data-text="helpControlsBody">Click a highlighted square to move. Hover any groove to preview a wall (press R or right-click to rotate). On touchscreens, tap a groove to preview, then tap again or press Place wall to confirm. In Solo vs AI, Evaluate reflects expected win probability against your chosen AI level while still highlighting best moves and exact step counts when walls run out.</p>
-      </section>
-      <section>
-        <h3 data-text="helpInstallTitle">Offline &amp; Updates</h3>
-    <p data-text="fixedVersion"></p>
-      </section>
-      <footer class="help-footer">
-        <p data-text="author"></p>
-        <p><details dir="ltr" lang="en"><summary>MIT License</summary><pre>MIT License
-
-Copyright (c) 2026 TaiOne
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.</pre></details></p>
-      </footer>
-    </div>
-  </dialog>
 <script>
-const RELEASE = 'v003';
+const RELEASE = 'v004';
 </script>
 <script>
 'use strict';
 
 const messages = {
   "en": {
+    "bgThemeLabel": "Page background",
+    "bgWarm": "Warm ivory",
+    "bgParchment": "Parchment",
+    "bgSage": "Sage green",
+    "bgSlate": "Mist blue",
+    "bgWalnut": "Study dark wood",
+    "bgCharcoal": "Midnight charcoal",
+    "bgCustom": "Custom color",
+    "pvpResignConfirm": "Tap again to resign",
+    "evalBasisNote": "Win% reflects opponent difficulty on Lv.1–5; Lv.6, two-player, and study use objective engine win%.",
     "appTitle": "Quoridor",
     "playerW": "First (→ 9)",
     "playerB": "Second (→ 1)",
@@ -1796,6 +1962,16 @@ const messages = {
     "moveCounter": "{cur} / {total}"
   },
   "zh-TW": {
+    "bgThemeLabel": "護眼背景配色",
+    "bgWarm": "暖米白",
+    "bgParchment": "護眼羊皮紙",
+    "bgSage": "護眼豆沙綠",
+    "bgSlate": "霧藍冷灰",
+    "bgWalnut": "書房深茶木",
+    "bgCharcoal": "深夜炭墨",
+    "bgCustom": "自訂顏色",
+    "pvpResignConfirm": "再按一次確認認輸",
+    "evalBasisNote": "單人 Lv.1–5 評估勝率會依對手難度換算；Lv.6、雙人與打譜顯示客觀引擎勝率。",
     "appTitle": "步步為營",
     "playerW": "先手 (→ 9排)",
     "playerB": "後手 (→ 1排)",
@@ -1977,6 +2153,16 @@ const messages = {
     "moveCounter": "第 {cur} / {total} 手"
   },
   "zh-CN": {
+    "bgThemeLabel": "护眼背景配色",
+    "bgWarm": "暖米白",
+    "bgParchment": "护眼羊皮纸",
+    "bgSage": "护眼豆沙绿",
+    "bgSlate": "雾蓝冷灰",
+    "bgWalnut": "书房深茶木",
+    "bgCharcoal": "深夜炭墨",
+    "bgCustom": "自定义颜色",
+    "pvpResignConfirm": "再按一次确认认输",
+    "evalBasisNote": "单人 Lv.1–5 评估胜率会按对手难度换算；Lv.6、双人与打谱显示客观引擎胜率。",
     "appTitle": "步步为营",
     "playerW": "先手 (→ 9排)",
     "playerB": "后手 (→ 1排)",
@@ -2158,6 +2344,16 @@ const messages = {
     "moveCounter": "第 {cur} / {total} 手"
   },
   "ja": {
+    "bgThemeLabel": "背景テーマ",
+    "bgWarm": "ウォームアイボリー",
+    "bgParchment": "パーチメント",
+    "bgSage": "セージグリーン",
+    "bgSlate": "ミストブルー",
+    "bgWalnut": "書斎ダークウッド",
+    "bgCharcoal": "ミッドナイト墨",
+    "bgCustom": "カスタム色",
+    "pvpResignConfirm": "もう一度押して投了",
+    "evalBasisNote": "Lv.1–5の勝率は相手の強さを反映し、Lv.6・対人・棋譜研究は客観評価です。",
     "appTitle": "コリドール",
     "playerW": "First (→ 9)",
     "playerB": "Second (→ 1)",
@@ -2339,6 +2535,16 @@ const messages = {
     "moveCounter": "{cur} / {total} 手"
   },
   "ko": {
+    "bgThemeLabel": "배경 색상",
+    "bgWarm": "따뜻한 아이보리",
+    "bgParchment": "양피지",
+    "bgSage": "세이지 그린",
+    "bgSlate": "미스트 블루",
+    "bgWalnut": "다크 우드",
+    "bgCharcoal": "미드나잇 차콜",
+    "bgCustom": "사용자 지정 색",
+    "pvpResignConfirm": "다시 눌러 기권 확인",
+    "evalBasisNote": "Lv.1–5 승률은 상대 난이도를 반영하며 Lv.6·대인전·복기는 객관적 엔진 승률입니다.",
     "appTitle": "쿼리도",
     "playerW": "First (→ 9)",
     "playerB": "Second (→ 1)",
@@ -2520,6 +2726,16 @@ const messages = {
     "moveCounter": "{cur} / {total}수"
   },
   "es": {
+    "bgThemeLabel": "Fondo de página",
+    "bgWarm": "Marfil cálido",
+    "bgParchment": "Pergamino",
+    "bgSage": "Verde salvia",
+    "bgSlate": "Azul bruma",
+    "bgWalnut": "Madera oscura",
+    "bgCharcoal": "Carbón nocturno",
+    "bgCustom": "Color personalizado",
+    "pvpResignConfirm": "Pulsa otra vez para rendirte",
+    "evalBasisNote": "En Nv.1–5 el % refleja la fuerza rival; en Nv.6, 2 jugadores y estudio es objetivo.",
     "appTitle": "Quoridor",
     "playerW": "First (→ 9)",
     "playerB": "Second (→ 1)",
@@ -2701,6 +2917,16 @@ const messages = {
     "moveCounter": "{cur} / {total}"
   },
   "pt": {
+    "bgThemeLabel": "Fundo da página",
+    "bgWarm": "Marfim quente",
+    "bgParchment": "Pergaminho",
+    "bgSage": "Verde sálvia",
+    "bgSlate": "Azul névoa",
+    "bgWalnut": "Madeira escura",
+    "bgCharcoal": "Carvão noturno",
+    "bgCustom": "Cor personalizada",
+    "pvpResignConfirm": "Toque novamente para desistir",
+    "evalBasisNote": "No Nv.1–5 a taxa reflete o nível rival; no Nv.6, 2 jogadores e estudo é objetiva.",
     "appTitle": "Quoridor",
     "playerW": "First (→ 9)",
     "playerB": "Second (→ 1)",
@@ -2882,6 +3108,16 @@ const messages = {
     "moveCounter": "{cur} / {total}"
   },
   "fr": {
+    "bgThemeLabel": "Fond de page",
+    "bgWarm": "Ivoire chaud",
+    "bgParchment": "Parchemin",
+    "bgSage": "Vert sauge",
+    "bgSlate": "Bleu brume",
+    "bgWalnut": "Bois sombre",
+    "bgCharcoal": "Charbon nocturne",
+    "bgCustom": "Couleur personnalisée",
+    "pvpResignConfirm": "Appuyez encore pour abandonner",
+    "evalBasisNote": "Niv.1–5 reflète la force adverse ; Niv.6, 2 joueurs et étude sont objectifs.",
     "appTitle": "Quoridor",
     "playerW": "First (→ 9)",
     "playerB": "Second (→ 1)",
@@ -3063,6 +3299,16 @@ const messages = {
     "moveCounter": "{cur} / {total}"
   },
   "de": {
+    "bgThemeLabel": "Seitenhintergrund",
+    "bgWarm": "Warmes Elfenbein",
+    "bgParchment": "Pergament",
+    "bgSage": "Salbeigrün",
+    "bgSlate": "Nebelblau",
+    "bgWalnut": "Dunkles Holz",
+    "bgCharcoal": "Mitternachtskohle",
+    "bgCustom": "Eigene Farbe",
+    "pvpResignConfirm": "Zum Aufgeben erneut tippen",
+    "evalBasisNote": "Stufe 1–5 berücksichtigt die Gegnerstärke; Stufe 6, 2 Spieler & Studium sind objektiv.",
     "appTitle": "Quoridor",
     "playerW": "First (→ 9)",
     "playerB": "Second (→ 1)",
@@ -3244,6 +3490,16 @@ const messages = {
     "moveCounter": "{cur} / {total}"
   },
   "it": {
+    "bgThemeLabel": "Sfondo pagina",
+    "bgWarm": "Avorio caldo",
+    "bgParchment": "Pergamena",
+    "bgSage": "Verde salvia",
+    "bgSlate": "Blu nebbia",
+    "bgWalnut": "Legno scuro",
+    "bgCharcoal": "Carbone notturno",
+    "bgCustom": "Colore personalizzato",
+    "pvpResignConfirm": "Tocca di nuovo per abbandonare",
+    "evalBasisNote": "Lv.1–5 riflette la forza avversaria; Lv.6, 2 giocatori e studio sono oggettivi.",
     "appTitle": "Quoridor",
     "playerW": "First (→ 9)",
     "playerB": "Second (→ 1)",
@@ -3425,6 +3681,16 @@ const messages = {
     "moveCounter": "{cur} / {total}"
   },
   "ru": {
+    "bgThemeLabel": "Фон страницы",
+    "bgWarm": "Тёплый кремовый",
+    "bgParchment": "Пергамент",
+    "bgSage": "Шалфейный",
+    "bgSlate": "Дымчато-синий",
+    "bgWalnut": "Тёмное дерево",
+    "bgCharcoal": "Ночной уголь",
+    "bgCustom": "Свой цвет",
+    "pvpResignConfirm": "Нажмите ещё раз для сдачи",
+    "evalBasisNote": "На ур. 1–5 учитывается сила соперника; ур. 6, 2 игрока и разбор объективны.",
     "appTitle": "Коридор",
     "playerW": "First (→ 9)",
     "playerB": "Second (→ 1)",
@@ -3606,6 +3872,16 @@ const messages = {
     "moveCounter": "{cur} / {total}"
   },
   "tr": {
+    "bgThemeLabel": "Sayfa arka planı",
+    "bgWarm": "Sıcak fildişi",
+    "bgParchment": "Parşömen",
+    "bgSage": "Adaçayı yeşili",
+    "bgSlate": "Sis mavisi",
+    "bgWalnut": "Koyu ahşap",
+    "bgCharcoal": "Gece kömürü",
+    "bgCustom": "Özel renk",
+    "pvpResignConfirm": "Terk etmek için tekrar dokun",
+    "evalBasisNote": "Sv.1–5 rakip gücünü yansıtır; Sv.6, 2 oyuncu ve analiz nesnel oran gösterir.",
     "appTitle": "Quoridor",
     "playerW": "First (→ 9)",
     "playerB": "Second (→ 1)",
@@ -3787,6 +4063,16 @@ const messages = {
     "moveCounter": "{cur} / {total}"
   },
   "ar": {
+    "bgThemeLabel": "خلفية الصفحة",
+    "bgWarm": "عاجي دافئ",
+    "bgParchment": "رق قديم",
+    "bgSage": "أخضر مريمي",
+    "bgSlate": "أزرق ضبابي",
+    "bgWalnut": "خشب داكن",
+    "bgCharcoal": "فحمي ليلي",
+    "bgCustom": "لون مخصص",
+    "pvpResignConfirm": "اضغط مجدداً للاستسلام",
+    "evalBasisNote": "المستويات 1–5 تعكس قوة الخصم؛ المستوى 6 واللعب الثنائي والدراسة تقييم موضوعي.",
     "appTitle": "كوريدور",
     "playerW": "First (→ 9)",
     "playerB": "Second (→ 1)",
@@ -3968,6 +4254,16 @@ const messages = {
     "moveCounter": "{cur} / {total}"
   },
   "hi": {
+    "bgThemeLabel": "पृष्ठ पृष्ठभूमि",
+    "bgWarm": "हल्का आइवरी",
+    "bgParchment": "पार्चमेंट",
+    "bgSage": "सेज हरा",
+    "bgSlate": "धुंधला नीला",
+    "bgWalnut": "गहरी लकड़ी",
+    "bgCharcoal": "रात्रि चारकोल",
+    "bgCustom": "कस्टम रंग",
+    "pvpResignConfirm": "हार मानने के लिए फिर दबाएँ",
+    "evalBasisNote": "स्तर 1–5 प्रतिद्वंद्वी क्षमता दिखाता है; स्तर 6, 2-खिलाड़ी और अध्ययन निष्पक्ष हैं।",
     "appTitle": "क्वोरिडोर",
     "playerW": "First (→ 9)",
     "playerB": "Second (→ 1)",
@@ -4149,6 +4445,16 @@ const messages = {
     "moveCounter": "{cur} / {total}"
   },
   "bn": {
+    "bgThemeLabel": "পৃষ্ঠার পটভূমি",
+    "bgWarm": "উষ্ণ আইভরি",
+    "bgParchment": "পার্চমেন্ট",
+    "bgSage": "সেজ সবুজ",
+    "bgSlate": "কুয়াশা নীল",
+    "bgWalnut": "গাঢ় কাঠ",
+    "bgCharcoal": "রাতের চারকোল",
+    "bgCustom": "কাস্টম রঙ",
+    "pvpResignConfirm": "হার মানতে আবার ট্যাপ করুন",
+    "evalBasisNote": "স্তর ১–৫ প্রতিপক্ষের মান দেখায়; স্তর ৬, ২-খেলোয়াড় ও অধ্যয়ন নিরপেক্ষ।",
     "appTitle": "কোরিডোর",
     "playerW": "First (→ 9)",
     "playerB": "Second (→ 1)",
@@ -4330,6 +4636,16 @@ const messages = {
     "moveCounter": "{cur} / {total}"
   },
   "id": {
+    "bgThemeLabel": "Latar halaman",
+    "bgWarm": "Gading hangat",
+    "bgParchment": "Perkamen",
+    "bgSage": "Hijau sage",
+    "bgSlate": "Biru kabut",
+    "bgWalnut": "Kayu gelap",
+    "bgCharcoal": "Arang malam",
+    "bgCustom": "Warna kustom",
+    "pvpResignConfirm": "Ketuk lagi untuk menyerah",
+    "evalBasisNote": "Lv.1–5 menyesuaikan kekuatan lawan; Lv.6, 2 pemain & studi bersifat objektif.",
     "appTitle": "Quoridor",
     "playerW": "First (→ 9)",
     "playerB": "Second (→ 1)",
@@ -4511,6 +4827,16 @@ const messages = {
     "moveCounter": "{cur} / {total}"
   },
   "vi": {
+    "bgThemeLabel": "Nền trang",
+    "bgWarm": "Trắng ngà ấm",
+    "bgParchment": "Giấy da",
+    "bgSage": "Xanh xô thơm",
+    "bgSlate": "Xanh sương",
+    "bgWalnut": "Gỗ tối",
+    "bgCharcoal": "Than đêm",
+    "bgCustom": "Màu tùy chỉnh",
+    "pvpResignConfirm": "Nhấn lần nữa để chịu thua",
+    "evalBasisNote": "Cấp 1–5 tính theo sức đối thủ; Cấp 6, 2 người và xem ván là đánh giá khách quan.",
     "appTitle": "Quoridor",
     "playerW": "First (→ 9)",
     "playerB": "Second (→ 1)",
@@ -4692,6 +5018,16 @@ const messages = {
     "moveCounter": "{cur} / {total}"
   },
   "th": {
+    "bgThemeLabel": "สีพื้นหลังหน้า",
+    "bgWarm": "งาช้างอุ่น",
+    "bgParchment": "กระดาษเก่า",
+    "bgSage": "เขียวเสจ",
+    "bgSlate": "ฟ้าหมอก",
+    "bgWalnut": "ไม้เข้ม",
+    "bgCharcoal": "ถ่านยามค่ำ",
+    "bgCustom": "สีที่กำหนดเอง",
+    "pvpResignConfirm": "แตะอีกครั้งเพื่อยอมแพ้",
+    "evalBasisNote": "ระดับ 1–5 ปรับตามคู่ต่อสู้ ส่วนระดับ 6 เล่น 2 คน และศึกษาเกมเป็นค่าประเมินกลาง",
     "appTitle": "ควอริดอร์",
     "playerW": "First (→ 9)",
     "playerB": "Second (→ 1)",
@@ -8275,10 +8611,82 @@ if (typeof module !== 'undefined' && module.exports) {
 
   const $ = id => document.getElementById(id);
 
+  // R163: Eye-care background + functional chrome palettes
+  const BG_PRESETS = {
+    warm: { bg: '#f4f1e8', surface: '#fbf9f3', surfaceAlt: '#ece6d8', ink: '#2c2a26', muted: '#5c564c', line: '#d5cdbd', accent: '#38574a', accentHover: '#2c463b', accentSoft: '#e3ece7', accentInk: '#ffffff', danger: '#b5382e', dark: false },
+    parchment: { bg: '#dfd9cb', surface: '#e8e2d5', surfaceAlt: '#d5cebe', ink: '#27231e', muted: '#524b41', line: '#c4bba8', accent: '#355245', accentHover: '#294036', accentSoft: '#d3dfd4', accentInk: '#ffffff', danger: '#a82622', dark: false },
+    sage: { bg: '#d3dfd4', surface: '#dfe9e0', surfaceAlt: '#c8d6c9', ink: '#1e2820', muted: '#465448', line: '#b4c6b6', accent: '#2c5540', accentHover: '#224232', accentSoft: '#c5d8c8', accentInk: '#ffffff', danger: '#a42622', dark: false },
+    slate: { bg: '#d4dce3', surface: '#e0e7ed', surfaceAlt: '#c8d2dc', ink: '#1d252d', muted: '#47535f', line: '#b2beca', accent: '#2b4f6e', accentHover: '#213f58', accentSoft: '#cad8e6', accentInk: '#ffffff', danger: '#a42622', dark: false },
+    walnut: { bg: '#231f1b', surface: '#2e2923', surfaceAlt: '#3a332b', ink: '#f3ece0', muted: '#c2b6a3', line: '#4d443a', accent: '#7da68d', accentHover: '#6a947a', accentSoft: '#273a30', accentInk: '#141c17', danger: '#d46058', dark: true },
+    charcoal: { bg: '#161918', surface: '#202523', surfaceAlt: '#2a312e', ink: '#eef1ed', muted: '#b1bbb5', line: '#3b4440', accent: '#7bb396', accentHover: '#67a083', accentSoft: '#22362c', accentInk: '#111814', danger: '#d46058', dark: true }
+  };
+  const BG_SWATCH_KEYS = { warm: 'bgWarm', parchment: 'bgParchment', sage: 'bgSage', slate: 'bgSlate', walnut: 'bgWalnut', charcoal: 'bgCharcoal' };
+  function hexToRgb(hex) {
+    const clean = /^#?([0-9a-f]{6})$/i.exec(String(hex || ''));
+    if (!clean) return null;
+    const n = parseInt(clean[1], 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function rgbToHex(r, g, b) {
+    const clamp = v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0');
+    return '#' + clamp(r) + clamp(g) + clamp(b);
+  }
+  function relLum([r, g, b]) {
+    const f = c => { const s = c / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+  }
+  function shiftRgb(rgb, d) { return [rgb[0] + d, rgb[1] + d, rgb[2] + d]; }
+  function deriveCustomPalette(hex) {
+    const rgb = hexToRgb(hex) || [244, 241, 232];
+    const dark = relLum(rgb) < 0.32;
+    return {
+      bg: rgbToHex(...rgb),
+      surface: rgbToHex(...shiftRgb(rgb, dark ? 14 : 11)),
+      surfaceAlt: rgbToHex(...shiftRgb(rgb, dark ? 26 : -14)),
+      line: rgbToHex(...shiftRgb(rgb, dark ? 44 : -32)),
+      ink: dark ? '#f2f0eb' : '#1f1d1a',
+      muted: dark ? '#c2beb5' : '#4a4640',
+      accent: dark ? '#7cb396' : '#2f5242',
+      accentHover: dark ? '#67a083' : '#244033',
+      accentSoft: dark ? '#24382f' : '#dce8e1',
+      accentInk: dark ? '#101814' : '#ffffff',
+      danger: dark ? '#d46058' : '#a82622',
+      dark
+    };
+  }
+  function applyBgTheme(themeKey, customHex) {
+    const p = themeKey === 'custom' ? deriveCustomPalette(customHex) : (BG_PRESETS[themeKey] || BG_PRESETS.warm);
+    const root = document.documentElement.style;
+    root.setProperty('--bg', p.bg);
+    root.setProperty('--surface', p.surface);
+    root.setProperty('--surface-alt', p.surfaceAlt);
+    root.setProperty('--ink', p.ink);
+    root.setProperty('--muted', p.muted);
+    root.setProperty('--line', p.line);
+    root.setProperty('--border', p.line);
+    root.setProperty('--accent', p.accent);
+    root.setProperty('--accent-hover', p.accentHover);
+    root.setProperty('--accent-soft', p.accentSoft);
+    root.setProperty('--accent-ink', p.accentInk);
+    root.setProperty('--danger', p.danger);
+    document.body.dataset.bgDark = p.dark ? '1' : '0';
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', p.bg);
+    for (const sw of document.querySelectorAll('.bg-swatch')) {
+      sw.setAttribute('aria-checked', sw.dataset.bgTheme === themeKey ? 'true' : 'false');
+    }
+    if ($('bgColorPicker')) {
+      $('bgColorPicker').value = themeKey === 'custom' && /^#[0-9a-f]{6}$/i.test(customHex || '') ? customHex : p.bg;
+    }
+  }
+  let resignConfirmUntil = 0;
+
   const state = {
     lang: 'auto',
     resolvedLang: 'en',
     theme: 'wood', // 'wood' | 'green'
+    bgTheme: 'warm',
+    bgCustom: '#f4f1e8',
     mode: 'ai', // 'ai' | 'local' | 'online' | 'spectator' | 'study'
     level: 4,
     humanSide: E.W, // In 'ai' mode
@@ -8315,7 +8723,7 @@ if (typeof module !== 'undefined' && module.exports) {
 
   function t(key, vars) {
     const dict = messages[state.resolvedLang] || messages.en;
-    let text = dict[key] || messages.en[key] || key;
+    let text = dict[key] || (messages.en && messages.en[key]) || '';
     if (vars) {
       for (const [k, v] of Object.entries(vars)) {
         text = text.replaceAll('{' + k + '}', String(v));
@@ -8492,6 +8900,8 @@ if (typeof module !== 'undefined' && module.exports) {
         schemaVersion: SCHEMA_VERSION,
         lang: state.lang,
         theme: state.theme,
+        bgTheme: state.bgTheme,
+        bgCustom: state.bgCustom,
         level: state.level,
         evalStrength: state.evalStrength,
         mode: state.mode === 'online' || state.mode === 'spectator' ? 'ai' : state.mode,
@@ -8537,6 +8947,8 @@ if (typeof module !== 'undefined' && module.exports) {
         state.lang = data.lang;
       }
       if (data.theme === 'green' || data.theme === 'wood') state.theme = data.theme;
+      if (data.bgTheme === 'custom' || (typeof data.bgTheme === 'string' && Object.hasOwn(BG_PRESETS, data.bgTheme))) state.bgTheme = data.bgTheme;
+      if (typeof data.bgCustom === 'string' && /^#[0-9a-f]{6}$/i.test(data.bgCustom)) state.bgCustom = data.bgCustom;
       if (Number.isInteger(data.level) && data.level >= 1 && data.level <= 6) state.level = data.level;
       if (data.evalStrength === 'fast' || data.evalStrength === 'deep') state.evalStrength = data.evalStrength;
       if (data.humanSide === E.W || data.humanSide === E.B) state.humanSide = data.humanSide;
@@ -8638,6 +9050,12 @@ if (typeof module !== 'undefined' && module.exports) {
     for (const btn of document.querySelectorAll('[data-close-dialog]')) {
       btn.setAttribute('aria-label', t('close'));
     }
+    for (const sw of document.querySelectorAll('.bg-swatch')) {
+      const lbl = t(BG_SWATCH_KEYS[sw.dataset.bgTheme] || 'bgWarm');
+      if (lbl) { sw.setAttribute('aria-label', lbl); sw.title = lbl; }
+    }
+    if ($('bgThemeSwatches')) $('bgThemeSwatches').setAttribute('aria-label', t('bgThemeLabel'));
+    if ($('bgColorPicker')) { $('bgColorPicker').setAttribute('aria-label', t('bgCustom')); $('bgColorPicker').title = t('bgCustom'); }
 
     resetNewGameConfirm();
     updateAllUI();
@@ -9230,10 +9648,13 @@ if (typeof module !== 'undefined' && module.exports) {
 
   function renderEvalPanel() {
     const panel = $('evalPanel');
+    const thinBar = $('evalBar');
+    const thinFill = $('evalBarThinFill');
     if (!panel) return;
     const cur = currentBoardState();
     if (!state.evalOn || !state.evalResult || cur.winner) {
       panel.hidden = true;
+      if (thinBar) thinBar.hidden = true;
       return;
     }
     panel.hidden = false;
@@ -9241,6 +9662,12 @@ if (typeof module !== 'undefined' && module.exports) {
     const pctW = Math.round(r.whiteWinProb * 100);
     const pctB = 100 - pctW;
     $('evalBarFill').style.width = pctW + '%';
+    if (thinBar && thinFill) {
+      thinBar.hidden = false;
+      const isDesk = window.matchMedia && window.matchMedia('(min-width: 821px)').matches;
+      thinFill.style.width = isDesk ? '100%' : (pctW + '%');
+      thinFill.style.height = isDesk ? (pctW + '%') : '100%';
+    }
 
     let headline = `${t('sideFirst')} ${pctW}% · ${t('sideSecond')} ${pctB}%`;
     if (r.exact && r.mateIn != null) {
@@ -10087,12 +10514,35 @@ if (typeof module !== 'undefined' && module.exports) {
     });
     $('pvpCancelWaitBtn').addEventListener('click', leavePvpRoom);
     $('pvpLeaveBtn').addEventListener('click', leavePvpRoom);
-    $('pvpResignBtn').addEventListener('click', () => {
+    $('pvpResignBtn').addEventListener('click', ev => {
       if (state.mode !== 'online' || !state.pvpConnected) return;
+      if (Date.now() > resignConfirmUntil) {
+        resignConfirmUntil = Date.now() + 3000;
+        showToast(t('pvpResignConfirm'), ev.target);
+        return;
+      }
+      resignConfirmUntil = 0;
       state.resignedSide = state.pvpMySide;
       state.pvpSession.send({ type: 'resign', side: state.pvpMySide });
       updateAllUI();
     });
+
+    // R163 eye-care background swatches & custom picker
+    for (const sw of document.querySelectorAll('.bg-swatch')) {
+      sw.addEventListener('click', () => {
+        state.bgTheme = sw.dataset.bgTheme || 'warm';
+        savePreferences();
+        applyBgTheme(state.bgTheme, state.bgCustom);
+      });
+    }
+    if ($('bgColorPicker')) {
+      $('bgColorPicker').addEventListener('input', () => {
+        state.bgTheme = 'custom';
+        state.bgCustom = $('bgColorPicker').value;
+        savePreferences();
+        applyBgTheme('custom', state.bgCustom);
+      });
+    }
 
     // 2P Rules & Computer Assist
     $('pvpRulesBtn').addEventListener('click', () => {
@@ -10205,6 +10655,7 @@ if (typeof module !== 'undefined' && module.exports) {
       $('version').textContent = RELEASE;
     }
     loadPreferences();
+    applyBgTheme(state.bgTheme, state.bgCustom);
     const params = new URLSearchParams(location.search);
     const qLang = params.get('lang');
     if (qLang && messages[qLang]) state.lang = qLang;

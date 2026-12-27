@@ -80,6 +80,7 @@
         </div>
 
         <div id="boardWrap" class="board-wrap" dir="ltr">
+          <div id="evalBar" class="board-eval-bar" hidden aria-hidden="true"><div id="evalBarThinFill" class="board-eval-bar-fill"></div></div>
           <svg id="boardSvg" viewBox="0 0 480 480" role="application" aria-label="Quoridor 9x9 board"></svg>
           <div id="pendingWallBar" class="pending-wall-bar" hidden>
             <span id="pendingWallLabel" class="pending-wall-label"></span>
@@ -219,6 +220,81 @@
   </div>
 
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
+
+  <!-- Help Dialog (first dialog for consistent modal/update lookup) -->
+  <dialog id="helpDialog" class="app-dialog" aria-labelledby="guide">
+    <div class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button type="button" class="icon-close" data-close-dialog aria-label="Close">×</button>
+    </div>
+    <div class="dialog-body help-body">
+      <section class="help-prefs">
+        <h3 data-text="helpSettingsTitle">Preferences</h3>
+        <div class="pref-row">
+          <label for="language" data-text="language">Language</label>
+          <select id="language" aria-label="Language"></select>
+        </div>
+        <div class="pref-row">
+          <span class="pref-label" data-text="boardTheme">Board theme</span>
+          <button id="themeBtn" type="button" class="small-btn" title="Board theme">
+            <span class="btn-icon" aria-hidden="true">◐</span>
+            <span id="themeLabel" class="btn-label" data-text="themeWood">Wood</span>
+          </button>
+        </div>
+        <div class="pref-row pref-row-stack">
+          <span class="pref-label" data-text="bgThemeLabel">Page background</span>
+          <div class="bg-theme-controls">
+            <div id="bgThemeSwatches" class="bg-swatches" role="radiogroup" aria-label="Page background">
+              <button type="button" class="bg-swatch" data-bg-theme="warm" style="background:#f4f1e8" aria-label="Warm ivory"></button>
+              <button type="button" class="bg-swatch" data-bg-theme="parchment" style="background:#dfd9cb" aria-label="Parchment"></button>
+              <button type="button" class="bg-swatch" data-bg-theme="sage" style="background:#d3dfd4" aria-label="Sage green"></button>
+              <button type="button" class="bg-swatch" data-bg-theme="slate" style="background:#d4dce3" aria-label="Mist blue"></button>
+              <button type="button" class="bg-swatch" data-bg-theme="walnut" style="background:#231f1b" aria-label="Study dark wood"></button>
+              <button type="button" class="bg-swatch" data-bg-theme="charcoal" style="background:#161918" aria-label="Midnight charcoal"></button>
+            </div>
+            <label class="bg-custom-label">
+              <input id="bgColorPicker" type="color" value="#f4f1e8" aria-label="Custom color">
+            </label>
+          </div>
+        </div>
+        <p class="eval-basis-note" data-text="evalBasisNote"></p>
+      </section>
+      <section>
+        <h3 data-text="helpRulesTitle">How to Play Quoridor</h3>
+        <p data-text="helpRulesBody">Be the first pawn to reach any square on the opposite baseline. On your turn, either move your pawn one square (jumping straight over an adjacent opponent, or diagonally if a wall or edge blocks behind them) or place one of your 10 two-square walls. Walls may never completely block either player from reaching their goal.</p>
+      </section>
+      <section>
+        <h3 data-text="helpControlsTitle">Controls &amp; Evaluation</h3>
+        <p data-text="helpControlsBody">Click a highlighted square to move. Hover any groove to preview a wall (press R or right-click to rotate). On touchscreens, tap a groove to preview, then tap again or press Place wall to confirm. In Solo vs AI, Evaluate reflects expected win probability against your chosen AI level while still highlighting best moves and exact step counts when walls run out.</p>
+      </section>
+      <section>
+        <h3 data-text="helpInstallTitle">Offline &amp; Updates</h3>
+        <!-- web:install -->
+        <p data-text="installApple"></p>
+        <p data-text="installAndroid"></p>
+        <button id="update" type="button" hidden data-text="checkUpdate">Check for updates and install</button>
+        <p data-text="browserUpdates"></p>
+        <p data-text="updates"></p>
+        <p id="updateStatus" role="status" aria-live="polite"></p>
+        <a id="offline" class="download-link" href="./offline.html" download="quoridor.html" data-text="download">Download offline HTML</a>
+        <p data-text="downloadHelp"></p>
+        <details id="versions">
+          <summary data-text="pastTitle">Version history</summary>
+          <p><span data-text="pastCurrent">Current version</span>: <bdi id="activeVersion" dir="ltr"></bdi></p>
+          <p data-text="pastHint"></p>
+          <p id="versionNotice" hidden></p>
+          <ul id="pastVersions"></ul>
+          <button id="allVersions" type="button" class="small-btn" hidden data-text="pastAll">Show all versions</button>
+        </details>
+        <!-- /web:install -->
+      </section>
+      <footer class="help-footer">
+        <p data-text="author"></p>
+        <p><a href="./LICENSE" dir="ltr">MIT License</a></p>
+        <p><a href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">TaiOne Web Apps</a></p>
+      </footer>
+    </div>
+  </dialog>
 
   <!-- Modes Dialog -->
   <dialog id="modeDialog" class="app-dialog">
@@ -405,62 +481,5 @@
     </div>
   </dialog>
 
-  <!-- Help Dialog -->
-  <dialog id="helpDialog" class="app-dialog" aria-labelledby="guide">
-    <div class="dialog-head">
-      <h2 id="guide" data-text="help">Help</h2>
-      <button type="button" class="icon-close" data-close-dialog aria-label="Close">×</button>
-    </div>
-    <div class="dialog-body help-body">
-      <section class="help-prefs">
-        <h3 data-text="helpSettingsTitle">Preferences</h3>
-        <div class="pref-row">
-          <label for="language" data-text="language">Language</label>
-          <select id="language" aria-label="Language"></select>
-        </div>
-        <div class="pref-row">
-          <span class="pref-label" data-text="boardTheme">Board theme</span>
-          <button id="themeBtn" type="button" class="small-btn" title="Board theme">
-            <span class="btn-icon" aria-hidden="true">◐</span>
-            <span id="themeLabel" class="btn-label" data-text="themeWood">Wood</span>
-          </button>
-        </div>
-      </section>
-      <section>
-        <h3 data-text="helpRulesTitle">How to Play Quoridor</h3>
-        <p data-text="helpRulesBody">Be the first pawn to reach any square on the opposite baseline. On your turn, either move your pawn one square (jumping straight over an adjacent opponent, or diagonally if a wall or edge blocks behind them) or place one of your 10 two-square walls. Walls may never completely block either player from reaching their goal.</p>
-      </section>
-      <section>
-        <h3 data-text="helpControlsTitle">Controls &amp; Evaluation</h3>
-        <p data-text="helpControlsBody">Click a highlighted square to move. Hover any groove to preview a wall (press R or right-click to rotate). On touchscreens, tap a groove to preview, then tap again or press Place wall to confirm. In Solo vs AI, Evaluate reflects expected win probability against your chosen AI level while still highlighting best moves and exact step counts when walls run out.</p>
-      </section>
-      <section>
-        <h3 data-text="helpInstallTitle">Offline &amp; Updates</h3>
-        <!-- web:install -->
-        <p data-text="installApple"></p>
-        <p data-text="installAndroid"></p>
-        <button id="update" type="button" hidden data-text="checkUpdate">Check for updates and install</button>
-        <p data-text="browserUpdates"></p>
-        <p data-text="updates"></p>
-        <p id="updateStatus" role="status" aria-live="polite"></p>
-        <a id="offline" class="download-link" href="./offline.html" download="quoridor.html" data-text="download">Download offline HTML</a>
-        <p data-text="downloadHelp"></p>
-        <details id="versions">
-          <summary data-text="pastTitle">Version history</summary>
-          <p><span data-text="pastCurrent">Current version</span>: <bdi id="activeVersion" dir="ltr"></bdi></p>
-          <p data-text="pastHint"></p>
-          <p id="versionNotice" hidden></p>
-          <ul id="pastVersions"></ul>
-          <button id="allVersions" type="button" class="small-btn" hidden data-text="pastAll">Show all versions</button>
-        </details>
-        <p><a href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener">TaiOne Web Apps</a></p>
-        <!-- /web:install -->
-      </section>
-      <footer class="help-footer">
-        <p data-text="author"></p>
-        <p><a href="./LICENSE" dir="ltr">MIT License</a></p>
-      </footer>
-    </div>
-  </dialog>
 </body>
 </html>

@@ -10,6 +10,15 @@
 - **操作手感**：桌機懸停預覽＋`R`/右鍵旋轉；手機兩段式確認防誤放；木紋／護眼綠雙主題切換；主要互動觸控目標 ≥ 44×44px。
 - **專案例外**：`tools/history.mjs` 排除 `pvp.js` WebRTC 區塊之網路關鍵字掃描。
 
+## Wave 2 棋類修繕對齊紀錄 (`v003` → `v004`, 2026-12-27)
+- **對齊範圍**：`R105`/`R143`、`R110`/`R169`、`R111`/`R168`、`R095`、`R099`、`R163` 護眼配色＋細長勝率條 `#evalBar`。
+- **核心異動**：
+  1. `style.css`：補齊全域 `[hidden] { display: none !important; }`、R163 色票樣式與深色模式高對比覆寫（保留既有木紋／護眼綠棋盤主題 `#themeBtn`，深色微降棋盤亮度 `0.93`）、`#evalBar` 零版面擠移浮貼細條（桌機左緣垂直／手機上緣水平）。
+  2. `index.html`：`#helpDialog` 移為第一個 `<dialog>`（R111/R168）；`TaiOne Web Apps` 連結移出 `<!-- web:install -->` 至 `<footer class="help-footer">`（`offline.html` 保留）；偏好區新增 6 組校準色票＋`<input type="color" id="bgColorPicker">`＋勝率計算說明；`#boardWrap` 補 `#evalBar`。
+  3. `app.js` / `locales.js`：實作 R163 `BG_PRESETS`＋亮度推導＋持久化至 `quoridor_state_v1`（18 語系補 10 個 key）；`t()` 安全 fallback（不漏原始 key）；`#evalBar` 同步更新；`#pvpResignBtn` 補 3 秒二次確認（R099）。
+  4. `tools/verify.mjs` / `tools/history.mjs`：比照金絲雀 `xiangqi` 精確白名單放行 `href="https://peterkuo.github.io/webApps/"`。
+- **驗收結果（`v004`）**：`offline.html` 重建 PASS、`verify.mjs` 18/18 PASS、`stability-lint` 0 error / 0 warn、`stability-smoke` 8/8 gates PASS、無頭 Edge CDP（`390×844` / `de` / `ar` / `1280×800` / `file://` `offline.html`）0 錯誤、0px 溢位、`.topbar` `53px`、棋盤零疊蓋、`#playBar button` 44px、`evalShift: 0px`、R163 深色與自訂 `#112233` 實測生效。
+
 ## Wave3-Flagship90 審查修繕摘要 (`v002` → `v003`，依 `docs/REVIEW.md`)
 - **放牆溝槽熱區擴大與零抖動（Top 1）**：
   - `app.js` `renderBoard()` 除 8×8 交叉點（擴大至 `24×24`）外，新增 72 條橫向溝槽段（`28×19`）與 72 條直向溝槽段（`19×28`）共 208 個 `.groove-hit` 透明觸控目標，點擊任一兩格間溝槽皆可精準預覽並吸附至對應合法牆位，消滅 16px 點不中死區。
