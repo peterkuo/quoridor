@@ -64,3 +64,7 @@
 - 線上正式網址：`https://peterkuo.github.io/quoridor/`
 - 發布狀態：`v003` 已依 `docs/REVIEW.md` 完成修繕並推送至 `origin/main`；`webApps` 公開清單由協調者統一同步。
 - 下一步／實機待測：待 GitHub Actions `Verify Web App` 與 Pages 部署完成後，歡迎使用者在實機（iOS Safari / Android Chrome）試玩確認 `navigator.share`、兩段式放牆與 P2P 連線體驗。
+
+## v005 回歸檢查
+
+切桌時撤銷單人 AI，防止舊局干預新局。R252 檢查局面與控制權，保留正常單人回合。另處理重新開局時沿用舊計時器。離線測試直接使用檔案網址，避免中文與空白路徑被二次編碼。

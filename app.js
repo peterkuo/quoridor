@@ -992,16 +992,25 @@
     }
   }
 
+  let aiTimer = null;
+  function cancelAiMove() {
+    clearTimeout(aiTimer);
+    aiTimer = null;
+    state.aiBusy = false;
+  }
+
   function scheduleAiMove() {
     if (state.aiBusy) return;
     const cur = currentBoardState();
     if (cur.winner || cur.turn === state.humanSide) return;
     state.aiBusy = true;
     updateStatusUI();
-    setTimeout(() => {
+    const timer = aiTimer = setTimeout(() => {
+      if (timer !== aiTimer) return;
+      aiTimer = null;
       try {
         const latest = currentBoardState();
-        if (state.mode !== 'ai' || latest.winner || latest.turn === state.humanSide) {
+        if (latest !== cur || state.mode !== 'ai' || latest.winner || latest.turn === state.humanSide) {
           state.aiBusy = false;
           updateStatusUI();
           return;
@@ -1241,6 +1250,7 @@
   }
 
   function startNewGame(customStart = null, keepMode = true) {
+    cancelAiMove();
     resetNewGameConfirm();
     stopStudyAuto();
     if (!keepMode) state.mode = 'ai';
@@ -1296,6 +1306,7 @@
   }
 
   function enterStudyGame(game) {
+    cancelAiMove();
     stopStudyAuto();
     const s0 = game.qfen ? E.fromQFEN(game.qfen) : E.createInitialState();
     const states = [s0];
@@ -1485,6 +1496,7 @@
   }
 
   function leavePvpRoom() {
+    cancelAiMove();
     if (state.pvpSession) {
       state.pvpSession.close();
       state.pvpSession = null;
