@@ -190,7 +190,8 @@ const messages = {
     "confirmNewGame": "Confirm new?",
     "helpSettingsTitle": "Preferences",
     "boardTheme": "Board theme",
-    "moveCounter": "{cur} / {total}"
+    "moveCounter": "{cur} / {total}",
+    "feedback": "Report issue / suggestion / wish"
   },
   "zh-TW": {
     "bgThemeLabel": "護眼背景配色",
@@ -381,7 +382,8 @@ const messages = {
     "confirmNewGame": "確定開新局？",
     "helpSettingsTitle": "偏好設定",
     "boardTheme": "棋盤主題",
-    "moveCounter": "第 {cur} / {total} 手"
+    "moveCounter": "第 {cur} / {total} 手",
+    "feedback": "回報問題／建議／敲碗"
   },
   "zh-CN": {
     "bgThemeLabel": "护眼背景配色",
@@ -572,7 +574,8 @@ const messages = {
     "confirmNewGame": "确定开新局？",
     "helpSettingsTitle": "偏好设置",
     "boardTheme": "棋盘主题",
-    "moveCounter": "第 {cur} / {total} 手"
+    "moveCounter": "第 {cur} / {total} 手",
+    "feedback": "反馈问题／建议／许愿"
   },
   "ja": {
     "bgThemeLabel": "背景テーマ",
@@ -763,7 +766,8 @@ const messages = {
     "confirmNewGame": "新規開始？",
     "helpSettingsTitle": "環境設定",
     "boardTheme": "盤面テーマ",
-    "moveCounter": "{cur} / {total} 手"
+    "moveCounter": "{cur} / {total} 手",
+    "feedback": "不具合報告・ご提案・リクエスト"
   },
   "ko": {
     "bgThemeLabel": "배경 색상",
@@ -954,7 +958,8 @@ const messages = {
     "confirmNewGame": "새 게임 확인?",
     "helpSettingsTitle": "환경설정",
     "boardTheme": "보드 테마",
-    "moveCounter": "{cur} / {total}수"
+    "moveCounter": "{cur} / {total}수",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청"
   },
   "es": {
     "bgThemeLabel": "Fondo de página",
@@ -1145,7 +1150,8 @@ const messages = {
     "confirmNewGame": "¿Nueva partida?",
     "helpSettingsTitle": "Preferencias",
     "boardTheme": "Tema del tablero",
-    "moveCounter": "{cur} / {total}"
+    "moveCounter": "{cur} / {total}",
+    "feedback": "Reportar problema / sugerencia / idea"
   },
   "pt": {
     "bgThemeLabel": "Fundo da página",
@@ -1336,7 +1342,8 @@ const messages = {
     "confirmNewGame": "Confirmar novo?",
     "helpSettingsTitle": "Preferências",
     "boardTheme": "Tema do tabuleiro",
-    "moveCounter": "{cur} / {total}"
+    "moveCounter": "{cur} / {total}",
+    "feedback": "Relatar problema / sugestão / ideia"
   },
   "fr": {
     "bgThemeLabel": "Fond de page",
@@ -1527,7 +1534,8 @@ const messages = {
     "confirmNewGame": "Confirmer ?",
     "helpSettingsTitle": "Préférences",
     "boardTheme": "Thème du plateau",
-    "moveCounter": "{cur} / {total}"
+    "moveCounter": "{cur} / {total}",
+    "feedback": "Signaler un bug / suggestion / idée"
   },
   "de": {
     "bgThemeLabel": "Seitenhintergrund",
@@ -1718,7 +1726,8 @@ const messages = {
     "confirmNewGame": "Neu starten?",
     "helpSettingsTitle": "Einstellungen",
     "boardTheme": "Brett-Design",
-    "moveCounter": "{cur} / {total}"
+    "moveCounter": "{cur} / {total}",
+    "feedback": "Problem melden / Vorschlag / Wunsch"
   },
   "it": {
     "bgThemeLabel": "Sfondo pagina",
@@ -1909,7 +1918,8 @@ const messages = {
     "confirmNewGame": "Nuova partita?",
     "helpSettingsTitle": "Preferenze",
     "boardTheme": "Tema scacchiera",
-    "moveCounter": "{cur} / {total}"
+    "moveCounter": "{cur} / {total}",
+    "feedback": "Segnala problema / suggerimento / idea"
   },
   "ru": {
     "bgThemeLabel": "Фон страницы",
@@ -2100,7 +2110,8 @@ const messages = {
     "confirmNewGame": "Начать заново?",
     "helpSettingsTitle": "Настройки",
     "boardTheme": "Тема доски",
-    "moveCounter": "{cur} / {total}"
+    "moveCounter": "{cur} / {total}",
+    "feedback": "Сообщить о проблеме / идея / пожелание"
   },
   "tr": {
     "bgThemeLabel": "Sayfa arka planı",
@@ -2291,7 +2302,8 @@ const messages = {
     "confirmNewGame": "Yeni oyun?",
     "helpSettingsTitle": "Tercihler",
     "boardTheme": "Tahta teması",
-    "moveCounter": "{cur} / {total}"
+    "moveCounter": "{cur} / {total}",
+    "feedback": "Sorun bildir / öneri / yeni uygulama isteği"
   },
   "ar": {
     "bgThemeLabel": "خلفية الصفحة",
@@ -2482,7 +2494,8 @@ const messages = {
     "confirmNewGame": "تأكيد لعبة جديدة؟",
     "helpSettingsTitle": "التفضيلات",
     "boardTheme": "مظهر اللوحة",
-    "moveCounter": "{cur} / {total}"
+    "moveCounter": "{cur} / {total}",
+    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية"
   },
   "hi": {
     "bgThemeLabel": "पृष्ठ पृष्ठभूमि",
@@ -2673,7 +2686,8 @@ const messages = {
     "confirmNewGame": "नया खेल शुरू करें?",
     "helpSettingsTitle": "प्राथमिकताएँ",
     "boardTheme": "बोर्ड थीम",
-    "moveCounter": "{cur} / {total}"
+    "moveCounter": "{cur} / {total}",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध"
   },
   "bn": {
     "bgThemeLabel": "পৃষ্ঠার পটভূমি",
@@ -2864,7 +2878,8 @@ const messages = {
     "confirmNewGame": "নতুন খেলা?",
     "helpSettingsTitle": "পছন্দসমূহ",
     "boardTheme": "বোর্ড থিম",
-    "moveCounter": "{cur} / {total}"
+    "moveCounter": "{cur} / {total}",
+    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ"
   },
   "id": {
     "bgThemeLabel": "Latar halaman",
@@ -3055,7 +3070,8 @@ const messages = {
     "confirmNewGame": "Mulai baru?",
     "helpSettingsTitle": "Preferensi",
     "boardTheme": "Tema papan",
-    "moveCounter": "{cur} / {total}"
+    "moveCounter": "{cur} / {total}",
+    "feedback": "Laporkan masalah / saran / ide aplikasi"
   },
   "vi": {
     "bgThemeLabel": "Nền trang",
@@ -3246,7 +3262,8 @@ const messages = {
     "confirmNewGame": "Bắt đầu ván mới?",
     "helpSettingsTitle": "Tùy chọn",
     "boardTheme": "Giao diện bàn cờ",
-    "moveCounter": "{cur} / {total}"
+    "moveCounter": "{cur} / {total}",
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng"
   },
   "th": {
     "bgThemeLabel": "สีพื้นหลังหน้า",
@@ -3437,7 +3454,8 @@ const messages = {
     "confirmNewGame": "เริ่มเกมใหม่?",
     "helpSettingsTitle": "การตั้งค่า",
     "boardTheme": "ธีมกระดาน",
-    "moveCounter": "{cur} / {total}"
+    "moveCounter": "{cur} / {total}",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่"
   }
 };
 
