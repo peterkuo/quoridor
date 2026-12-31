@@ -1654,10 +1654,36 @@
     $('quickShareBtn').addEventListener('click', openShareDialog);
     $('help').addEventListener('click', () => $('helpDialog').showModal());
 
-    $('undoBtn').addEventListener('click', () => {
+    function performUndo() {
       if (state.viewPly <= 0) return;
       const step = (state.mode === 'ai' && isAtLatest() && state.viewPly >= 2) ? 2 : 1;
       jumpToPly(state.viewPly - step);
+  }
+  $('undoBtn').addEventListener('click', () => {
+    if (state.mode !== 'local') return performUndo();
+    if ($('localUndo') || $('undoBtn').disabled) return;
+    const dialog = document.createElement('dialog');
+    dialog.id = 'localUndo';
+    const question = document.createElement('p');
+    question.textContent = $('undoBtn').textContent.trim() + '?';
+    dialog.setAttribute('aria-label', question.textContent);
+    dialog.append(question);
+    for (const key of ['pvpDecline', 'pvpAccept']) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'small-btn';
+      button.textContent = t(key);
+      button.addEventListener('click', () => {
+        if (!dialog.open) return;
+        dialog.close();
+        dialog.remove();
+        if (key === 'pvpAccept') performUndo();
+      });
+      dialog.append(button);
+    }
+    dialog.addEventListener('close', () => dialog.remove(), { once: true });
+    document.body.append(dialog);
+    dialog.showModal();
     });
 
     $('redoBtn').addEventListener('click', () => {

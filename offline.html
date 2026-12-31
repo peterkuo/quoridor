@@ -1319,6 +1319,67 @@ body[data-bg-dark="1"] .move-chip.active {
   }
 }
 
+/* Desktop 2-column R107 full-bleed board layout */
+@media (min-width: 821px) {
+  body {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+  main {
+    max-width: none;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    padding: 10px 14px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(304px, 340px);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 8px 16px;
+    align-items: stretch;
+  }
+  .workspace { display: contents; }
+  .board-col {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    height: 100%;
+    min-height: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .player-strip {
+    width: 100%;
+    max-width: min(100%, calc(100dvh - 120px));
+    flex: 0 0 auto;
+  }
+  .board-wrap {
+    width: auto;
+    height: 100%;
+    max-width: min(100%, calc(100dvh - 120px));
+    max-height: calc(100dvh - 120px);
+    aspect-ratio: 1 / 1;
+  }
+  .topbar {
+    grid-column: 2;
+    grid-row: 1;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+  .top-controls { width: 100%; }
+  #levelSelect { flex: 1 1 auto; min-width: 0; }
+  .workspace > :not(.board-col) {
+    grid-column: 2;
+    grid-row: 2;
+    min-height: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -1573,7 +1634,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details></p>
-        <p><a href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">TaiOne Web Apps</a></p>
+        <p><a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">TaiOne Web Apps</a></p>
       </footer>
     </div>
   </dialog>
@@ -1764,7 +1825,7 @@ SOFTWARE.</pre></details></p>
   </dialog>
 
 <script>
-const RELEASE = 'v005';
+const RELEASE = 'v006';
 </script>
 <script>
 'use strict';
@@ -10251,10 +10312,36 @@ if (typeof module !== 'undefined' && module.exports) {
     $('quickShareBtn').addEventListener('click', openShareDialog);
     $('help').addEventListener('click', () => $('helpDialog').showModal());
 
-    $('undoBtn').addEventListener('click', () => {
+    function performUndo() {
       if (state.viewPly <= 0) return;
       const step = (state.mode === 'ai' && isAtLatest() && state.viewPly >= 2) ? 2 : 1;
       jumpToPly(state.viewPly - step);
+  }
+  $('undoBtn').addEventListener('click', () => {
+    if (state.mode !== 'local') return performUndo();
+    if ($('localUndo') || $('undoBtn').disabled) return;
+    const dialog = document.createElement('dialog');
+    dialog.id = 'localUndo';
+    const question = document.createElement('p');
+    question.textContent = $('undoBtn').textContent.trim() + '?';
+    dialog.setAttribute('aria-label', question.textContent);
+    dialog.append(question);
+    for (const key of ['pvpDecline', 'pvpAccept']) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'small-btn';
+      button.textContent = t(key);
+      button.addEventListener('click', () => {
+        if (!dialog.open) return;
+        dialog.close();
+        dialog.remove();
+        if (key === 'pvpAccept') performUndo();
+      });
+      dialog.append(button);
+    }
+    dialog.addEventListener('close', () => dialog.remove(), { once: true });
+    document.body.append(dialog);
+    dialog.showModal();
     });
 
     $('redoBtn').addEventListener('click', () => {
